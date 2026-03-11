@@ -3,7 +3,7 @@ export type CreateOrderRequest = {
 };
 
 export type AddItemRequest = {
-  id: number;          // menu item id
+  id: number; // menu item id
   quantity: number;
 };
 
@@ -32,7 +32,10 @@ export async function createOrder(req: CreateOrderRequest): Promise<any> {
   });
 }
 
-export async function addItemToOrder(orderId: number, item: AddItemRequest): Promise<any> {
+export async function addItemToOrder(
+  orderId: number,
+  item: AddItemRequest
+): Promise<any> {
   return http<any>(`/orders/${orderId}/items`, {
     method: "POST",
     body: JSON.stringify(item),
@@ -47,6 +50,18 @@ export async function getOrdersByTable(tableNumber: number): Promise<any[]> {
 
 export async function confirmOrder(orderId: number): Promise<any> {
   return http<any>(`/waiterDashboard/confirmOrder/${orderId}`, {
+    method: "POST",
+  });
+}
+
+export async function getAllOrders(): Promise<any[]> {
+  return http<any[]>("/orders/allOrders", {
+    method: "GET",
+  });
+}
+
+export async function markOrderReady(orderId: number): Promise<any> {
+  return http<any>(`/kitchenDashboard/readyOrder/${orderId}`, {
     method: "POST",
   });
 }
