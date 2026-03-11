@@ -7,6 +7,7 @@ import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import WaiterDashboard from './pages/WaiterDashboard'
 import { useAuth } from './context/AuthContext'
+import KitchenDashboard from './pages/KitchenDashboard'
 
 const App: React.FC = () => {
   const { isWaiter } = useAuth();
@@ -20,6 +21,7 @@ const App: React.FC = () => {
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-confirmation" element={<OrderConfirmation />} />
         <Route path="/dashboard" element={isWaiter() ? <WaiterDashboard /> : <CustomerDashboard />} />
+         <Route path="/kitchen-dashboard" element={<KitchenDashboard />} />
 
       </Routes>
     </Router>
