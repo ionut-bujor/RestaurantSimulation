@@ -1,4 +1,12 @@
-import { createOrder, addItemToOrder, getOrdersByTable, confirmOrder } from "../api/orderapi";
+import {
+  createOrder,
+  addItemToOrder,
+  getOrdersByTable,
+  confirmOrder,
+  getAllOrders,
+  markOrderReady,
+} from "../api/orderapi";
+
 import { CartItem, CustomerOrderDTO } from "../types";
 
 export async function placeOrder(params: {
@@ -16,7 +24,6 @@ export async function placeOrder(params: {
     throw new Error("Your basket is empty.");
   }
 
-  // Step 1: create order
   const created = await createOrder({ tableNumber });
 
   const orderId = created?.id;
@@ -24,7 +31,6 @@ export async function placeOrder(params: {
     throw new Error("Backend did not return an order id.");
   }
 
-  // Step 2: add items
   let updated = created;
 
   for (const item of cart) {
@@ -37,7 +43,9 @@ export async function placeOrder(params: {
   return updated;
 }
 
-export async function fetchOrdersByTable(tableNumber: number): Promise<CustomerOrderDTO[]> {
+export async function fetchOrdersByTable(
+  tableNumber: number
+): Promise<CustomerOrderDTO[]> {
   if (!Number.isInteger(tableNumber) || tableNumber <= 0) {
     throw new Error("Table number must be a positive integer.");
   }
@@ -45,6 +53,19 @@ export async function fetchOrdersByTable(tableNumber: number): Promise<CustomerO
   return getOrdersByTable(tableNumber);
 }
 
-export async function confirmTableOrder(orderId: number): Promise<CustomerOrderDTO> {
+export async function confirmTableOrder(
+  orderId: number
+): Promise<CustomerOrderDTO> {
   return confirmOrder(orderId);
+}
+
+export async function fetchPreparingOrders(): Promise<CustomerOrderDTO[]> {
+  const orders = await getAllOrders();
+  return orders.filter((order) => order.status === "PREPARING");
+}
+
+export async function readyKitchenOrder(
+  orderId: number
+): Promise<CustomerOrderDTO> {
+  return markOrderReady(orderId);
 }
