@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import teamproject.backend.dto.CustomerOrderDTO;
 import teamproject.backend.model.CustomerOrder;
+import teamproject.backend.model.OrderItem;
 import teamproject.backend.model.OrderStatus;
 import teamproject.backend.repository.CustomerOrderRepository;
 
@@ -60,5 +61,43 @@ public class WaiterDashboardService {
     order.setStatus(OrderStatus.PREPARING);
     CustomerOrder confirmedOrder = orderRepository.save(order);
     return orderMapper.orderToDto(confirmedOrder);
+  }
+
+  /**
+   * This updates the quantity of an order, removing it if it is equal to or below zero.
+   *
+   * @param orderId The id of the order we are editing.
+   * @param menuItemId The id of the item we are editing.
+   * @param quantityDelta The amount we are changing the quantity by.
+   * @return The updated customerOrderDTO.
+   */
+  @Transactional
+  public CustomerOrderDTO updateOrder(Long orderId, Long menuItemId, int quantityDelta) {
+    CustomerOrder order = orderRepository.findById(orderId).orElseThrow(
+        () -> new ResponseStatusException(
+        HttpStatus.NOT_FOUND,
+        "The Order number: " + orderId + " cannot be found."
+      ));
+    if (order.getStatus() != OrderStatus.PLACED) {
+      throw new ResponseStatusException(
+        HttpStatus.CONFLICT,
+        "You cannot make edits to this order."
+      );
+    }
+    OrderItem target = order.getItems().stream()
+        .filter(oi -> oi.getMenuItem().getId().equals(menuItemId))
+        .findFirst()
+        .orElseThrow(() -> new ResponseStatusException(
+          HttpStatus.NOT_FOUND,
+          "Menu Item: " + menuItemId + " not found in order." 
+        ));
+    int newQty = target.getQuantity() + quantityDelta;
+    if (newQty > 0) {
+      target.setQuantity(newQty);
+    } else {
+      order.getItems().remove(target);
+    }
+    CustomerOrder saved = orderRepository.save(order);
+    return orderMapper.orderToDto(saved);
   }
 }

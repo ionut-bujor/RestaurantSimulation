@@ -3,11 +3,14 @@ package teamproject.backend.controller;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import teamproject.backend.dto.CustomerOrderDTO;
+import teamproject.backend.dto.UpdateOrderItemDTO;
 import teamproject.backend.model.Role;
 import teamproject.backend.security.RequireRole;
 import teamproject.backend.service.WaiterDashboardService;
@@ -50,6 +53,20 @@ public class WaiterDashboardController {
   @RequireRole({Role.MANAGER, Role.WAITER})
   public ResponseEntity<CustomerOrderDTO> confirmOrder(@PathVariable Long id) {
     CustomerOrderDTO updated = waiterDashboardService.confirmOrder(id);
+    return ResponseEntity.ok(updated);
+  }
+
+  /**
+   * This updates an order by changing an item's quantity.
+   */
+  @PatchMapping("/orders/{orderId}/items/{menuItemId}")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<CustomerOrderDTO> updateOrder(
+          @PathVariable Long orderId,
+          @PathVariable Long menuItemId,
+          @RequestBody UpdateOrderItemDTO body) {
+    CustomerOrderDTO updated = waiterDashboardService.updateOrder(orderId, 
+        menuItemId, body.getQuantityDelta());
     return ResponseEntity.ok(updated);
   }
 }
