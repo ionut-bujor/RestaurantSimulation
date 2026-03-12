@@ -65,4 +65,8 @@ export async function cancelOrder(orderId: number): Promise<any | null> {
   return text ? JSON.parse(text) : null;
 }
 
-
+export async function confirmOrder(orderId: number): Promise<any> {
+  return http<any>(`/waiterDashboard/confirmOrder/${orderId}`, {
+    method: "POST",
+  });
+}

@@ -1,4 +1,4 @@
-import { createOrder, addItemToOrder, getOrdersByTable, cancelOrder } from "../api/orderapi";
+import { createOrder, addItemToOrder, getOrdersByTable, cancelOrder, confirmOrder } from "../api/orderapi";
 import { CartItem, CustomerOrderDTO } from "../types";
 
 export async function placeOrder(params: {
@@ -51,4 +51,12 @@ export async function cancelTableOrder(orderId: number): Promise<CustomerOrderDT
   }
 
   return cancelOrder(orderId);
+}
+
+export async function confirmTableOrder(orderId: number): Promise<CustomerOrderDTO> {
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    throw new Error("Order id must be a positive integer.");
+  }
+
+  return confirmOrder(orderId);
 }
