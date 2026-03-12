@@ -2,8 +2,8 @@ package teamproject.backend.controller;
 
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -59,7 +59,7 @@ public class WaiterDashboardController {
   /**
    * This updates an order by changing an item's quantity.
    */
-  @PatchMapping("/orders/{orderId}/items/{menuItemId}")
+  @PostMapping("/orders/{orderId}/items/{menuItemId}")
   @RequireRole({Role.MANAGER, Role.WAITER})
   public ResponseEntity<CustomerOrderDTO> updateOrder(
           @PathVariable Long orderId,
@@ -68,5 +68,28 @@ public class WaiterDashboardController {
     CustomerOrderDTO updated = waiterDashboardService.updateOrder(orderId, 
         menuItemId, body.getQuantityDelta());
     return ResponseEntity.ok(updated);
+  }
+
+  /**
+   * This changes the status of an order to delivered.
+   */
+  @PostMapping("/deliverOrder/{id}")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<CustomerOrderDTO> deliverOrder(@PathVariable Long id) {
+    CustomerOrderDTO delivered = waiterDashboardService.deliverOrder(id);
+    return ResponseEntity.ok(delivered);
+  }
+
+  /**
+   * This allows a waiter to cancel an order.
+   *
+   * @param id The id of the order.
+   * @return This doesnt return anything.
+   */
+  @DeleteMapping("/cancelOrder/{id}")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<Void> cancelOrder(@PathVariable Long id) {
+    waiterDashboardService.cancelOrder(id);
+    return ResponseEntity.noContent().build();
   }
 }
