@@ -1,167 +1,107 @@
 
 import React from 'react';
-import { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import RoleBadge from './RoleBadge';
 
 interface HeaderProps {
   cartCount: number;
   onCartClick: () => void;
 }
 
-// defines what fields a user object has (on the frontend)
-interface User {
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
 const Header: React.FC<HeaderProps> = ({ cartCount, onCartClick }) => {
-  const [user, setUser] = useState<User | null>(null); //holds logged user object or null (if not logged in)
-  const [loading, setLoading] = useState(true); //tracks progress of fetch request (used in error handling + response)
-  
-  //backend communication
-  useEffect(() => {
-    //gets currently logged in user and saves information if found - otherwise user is null
-    const fetchUser = async () => {
-      try {
-        const response = await fetch('/api/v1/auth/getCurrentUser', {
-          method: 'GET',
-          credentials: 'include', //needed to pass session to backend
-        });
+  const { user, isCustomer, isWaiter, isKitchen, isManager, logout, isAuthenticated } = useAuth();
 
-        if (!response.ok) throw new Error();
-
-        const data = await response.json();
-
-        if (data && data.email) {
-          setUser(data); //if users session is found - store user
-        } else {
-          setUser(null); //if not - store null
-        }
-      } catch {
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, []);
-
-  //logs out a user by sending request to endpoint
   const handleLogout = async () => {
-    try {
-      await fetch('/api/v1/auth/logout', {
-        method: 'POST',
-        credentials: 'include',
-      });
-
-      setUser(null);
-      window.location.href = '/';
-    } catch (error) {
-      console.error('Logout failed');
-    }
+    await logout();
+    window.location.href = '/portal';
   };
-  
-  //separated header buttons into their own consts
 
-  //basket button - same code as before just contained here
-  const OrderBasketButton = (
-    <button 
-      onClick={onCartClick}
-      className="flex items-center space-x-2 px-5 py-2.5 rounded-full bg-primary text-white hover:bg-accent transition-all shadow-md shadow-primary/20 active:scale-95"
+  {/* My Orders button - shows "Order Board" for waiters, "My Orders" for others */}
+  const MyOrdersButton = (
+    <button
+      title={isWaiter() ? 'Order Board' : 'My Orders'}
+      onClick={() => window.location.href = '/dashboard'}
+      className="flex items-center space-x-2 px-5 py-2.5 rounded-full bg-primary text-white hover:bg-accent transition-all shadow-md shadow-primary/20 active:scale-95 mr-2"
     >
-      <span className="material-symbols-outlined text-xl">shopping_basket</span>
-      <span className="text-sm font-bold uppercase tracking-wider hidden sm:inline">
-        Order Basket
-      </span>
-
-      {cartCount > 0 && (
-        <span className="ml-2 w-5 h-5 bg-white text-primary rounded-full flex items-center justify-center text-[10px] font-black">
-          {cartCount}
-        </span>
-      )}
+      <span className="text-sm font-bold uppercase tracking-wider">{isWaiter() ? 'Order Board' : 'My Orders'}</span>
+      <span className="material-symbols-outlined text-xl">receipt_long</span>
     </button>
   );
 
-  //login/logout button
-  const AuthButtonClass =
-    "flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-white hover:bg-red-600 transition-all shadow-md shadow-primary/20 active:scale-95";
+  {/* Order Basket button - will open the "Your Basket" sidebar */}
+  const OrderBasketButton = (
+    <button 
+      title="My Basket"
+      onClick={onCartClick}
+      className="flex items-center space-x-2 px-5 py-2.5 rounded-full bg-primary text-white hover:bg-accent transition-all shadow-md shadow-primary/20 active:scale-95 mr-2">
+        <span className="text-sm font-bold uppercase tracking-wider hidden sm:inline">My Basket</span>
+        <span className="material-symbols-outlined text-xl">shopping_basket</span>
+        {cartCount > 0 && (
+          <span className="ml-2 w-5 h-5 bg-white text-primary rounded-full flex items-center justify-center text-[10px] font-black">
+            {cartCount}
+          </span>
+        )}
+    </button>
+  );
 
-  //myorders button - will take the user to the customer dashboard
-  const MyOrdersButton = (
-    <button
-      onClick={() => window.location.href = '/dashboard'}
-      className="flex items-center space-x-2 px-5 py-2.5 rounded-full bg-primary text-white hover:bg-accent transition-all shadow-md shadow-primary/20 active:scale-95"
+  {/* Sign In button - will redirect the user to the /portal page */}
+  const SignInButton = (
+    <a
+      href="/portal"
+      title="Sign In"
+      className="flex items-center space-x-2 px-5 py-2.5 rounded-full bg-primary text-white hover:bg-accent transition-all shadow-md shadow-primary/20 active:scale-95 mr-2"
     >
-      <span className="material-symbols-outlined text-xl">
-        receipt_long
-      </span>
-      <span className="text-sm font-bold uppercase tracking-wider">
-        My Orders
-      </span>
+      <span className="text-sm font-bold uppercase tracking-wider hidden sm:inline">Sign In</span>
+      <span className="material-symbols-outlined text-xl">person</span>
+    </a>
+  );
+
+  {/* Logout button - will run the logout() method and invalidate the users session */}
+  const LogoutButton = (
+    <button
+        title="Logout"
+        onClick={handleLogout}
+        className="flex items-center px-5 py-2.5 rounded-full bg-primary text-white hover:bg-accent transition-all shadow-md shadow-primary/20 active:scale-95 mr-2"
+    >
+        <span className="material-symbols-outlined text-xl">logout</span>
     </button>
   );
 
   return (
     <header className="fixed top-0 w-full z-50 bg-background-light/90 backdrop-blur-md border-b border-slate-100">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-
+      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-8">
         {/* left section of the header */}
-        <div className="w-40 hidden lg:block">
-          <div className="flex items-center space-x-2 text-primary font-bold text-xs uppercase tracking-tighter">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-            <span>
+        <div className="flex-1 flex items-center gap-2">
+            <span className="px-4 py-1.5 bg-primary/10 text-primary rounded-full text-xs font-black uppercase tracking-widest">
               {/* if user is logged in + found, show welcome message, otherwise show general message */}
-              {user ? `Welcome,\xa0 ${user.firstName}` : 'Experience Oaxaca'} 
+              {isAuthenticated && user ? `Welcome,\xa0 ${user.firstName}` : 'Experience Oaxaca'} 
             </span>
-          </div>
+            {/* Role Badge icon */}
+            <RoleBadge />
         </div>
 
         {/* centre logo of the header */}
         <div
-          className="absolute left-1/2 -translate-x-1/2 text-center cursor-pointer"
+          className="flex-shrink-0 text-center cursor-pointer"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
           <h1 className="serif-text text-4xl font-black tracking-widest uppercase text-primary">
             Oaxaca
           </h1>
         </div>
-
-        {/* right section of the header */}
-        <div className="flex items-center space-x-6">
-          {!loading && (
-            user ? (
-              // if user is logged in display:
-              <>
-                {MyOrdersButton}
-                {OrderBasketButton}
-
-                <button
-                  onClick={handleLogout}
-                  className={AuthButtonClass}
-                  title="Logout"
-                >
-                  <span className="material-symbols-outlined text-xl">
-                    logout
-                  </span>
-                </button>
-              </>
-            ) : (
-              // else if user is not logged in display:
-              <>
-                {OrderBasketButton}
-
-                <button
-                  onClick={() => window.location.href = '/portal  '}
-                  className={AuthButtonClass}
-                  title="Login"
-                >
-                  <span className="material-symbols-outlined text-xl">
-                    person
-                  </span>
-                </button>
-              </>
-            )
+        <div className="flex-1 flex items-center justify-end gap-3">
+          {/* Auth controls - show different buttons depending on whether user is logged in or not */}
+          {isAuthenticated ? (
+            <>
+              {MyOrdersButton}
+              {OrderBasketButton}
+              {LogoutButton}
+            </>
+          ) : (
+            <>
+            {OrderBasketButton}
+            {SignInButton}
+            </>
           )}
         </div>
       </div>

@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -41,8 +42,9 @@ public class CustomerOrder {
   @Column(name = "created_at")
   private LocalDateTime createdAt = LocalDateTime.now();
 
-  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-  private List<MenuItem> items = new ArrayList<>();
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL,
+             orphanRemoval = true, fetch = FetchType.EAGER)
+  private List<OrderItem> items = new ArrayList<>();
 
   @ManyToOne
   @JoinColumn(name = "user_id", nullable = false)
@@ -52,11 +54,9 @@ public class CustomerOrder {
   /**
    * Constructs an order.
    *
-   * @param id This is the order id.
    * @param tableNumber This is the tableNumber the order comes from.
    */
-  public CustomerOrder(Long id, int tableNumber) {
-    this.id = id;
+  public CustomerOrder(int tableNumber) {
     this.tableNumber = tableNumber;
     this.items = new ArrayList<>();
   }
@@ -71,40 +71,59 @@ public class CustomerOrder {
   /**
    * Adds a CustomerOrderItem to the list of customer order items.
    *
-   * @param item The item being added.
+   * @param menuItem The item being added.
    * @param quantity The amount of times the item is added.
    */
-  public void addItem(MenuItem item, int quantity) {
-    items.add(item);
-    item.setQuantity(quantity + item.getQuantity());
+  public void addItem(MenuItem menuItem, int quantity) {
+    // If the item already exists in this order, adjust its quantity
+    for (OrderItem existing : items) {
+      if (existing.getMenuItem().getId().equals(menuItem.getId())) {
+        int newQuantity = existing.getQuantity() + quantity;
+        if (newQuantity <= 0) {
+          items.remove(existing);
+        } else {
+          existing.setQuantity(newQuantity);
+        }
+        return;
+      }
+    }
+
+    // If quantity is positive and the item doesn't yet exist, create a new line
+    if (quantity > 0) {
+      OrderItem item = new OrderItem(this, menuItem, quantity);
+      items.add(item);
+    }
   }
 
   /**
    * Removes a CustomerOrderItem from the list of customer order items.
    *
-   * @param item The item being removed.
+   * @param menuItem The item being removed.
    */
-  public void removeItem(MenuItem item) {
+  public void removeItem(MenuItem menuItem) {
+    OrderItem item = new OrderItem(this, menuItem, menuItem.getQuantity());
     items.remove(item);
   }
 
   /**
    * Increases the quantity of a provided CustomerOrderItem.
    *
-   * @param item The item that is having its quantity increased.
+   * @param menuItem The item that is having its quantity increased.
    * @param quantity The amount the quantity is changing to.
    */
-  public void increase(MenuItem item, int quantity) {
+  public void increase(MenuItem menuItem, int quantity) {
+    OrderItem item = new OrderItem(this, menuItem, menuItem.getQuantity());
     item.setQuantity(quantity);
   }
 
   /**
    * Decreases the quantity of a provided CustomerOrderItem.
    *
-   * @param item The item being decreased.
+   * @param menuItem The item being decreased.
    * @param quantity The amount the quantity is changing to.
    */
-  public void decrease(MenuItem item, int quantity) {
+  public void decrease(MenuItem menuItem, int quantity) {
+    OrderItem item = new OrderItem(this, menuItem, menuItem.getQuantity());
     item.setQuantity(quantity);
   }
 
@@ -114,16 +133,20 @@ public class CustomerOrder {
    * @param items The list of items involved in the order.
    * @return The total price.
    */
-  public BigDecimal totalPrice(List<MenuItem> items) {
-    BigDecimal total = new BigDecimal(0);
-    for (MenuItem item : items) {
-      total.add(item.getPrice());
+  public BigDecimal totalPrice(List<OrderItem> items) {
+    BigDecimal total = BigDecimal.ZERO;
+    for (OrderItem item : items) {
+      total = total.add(item.getLinePrice());
     }
     return total;
   }
 
   public Long getId() {
     return id;
+  }
+
+  public void setId(Long id) {
+    this.id = id;
   }
 
   public Integer getTableNumber() {
@@ -150,8 +173,12 @@ public class CustomerOrder {
     this.createdAt = createdAt;
   }
 
-  public List<MenuItem> getItems() {
+  public List<OrderItem> getItems() {
     return items;
+  }
+
+  public void setItems(List<OrderItem> items) {
+    this.items = items;
   }
 
   public boolean isPaid() {
@@ -160,5 +187,13 @@ public class CustomerOrder {
 
   public void setPaid(boolean paid) {
     this.paid = paid;
+  }
+
+  public User getUser() {
+    return user;
+  }
+
+  public void setUser(User user) {
+    this.user = user;
   }
 }

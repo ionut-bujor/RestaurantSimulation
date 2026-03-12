@@ -45,11 +45,33 @@ export interface CartItem extends MenuItem {
   quantity: number;
 }
 
-/** Alert placed by waiter when a client needs help */
-export interface Alert {
+
+export interface ItemDTOHelper {
+  menuItemName: string;
+  menuItemQuantity: number;
+  menuItemId: number;
+  // Add price if backend provides it
+  price?: number; // optional if not yet included
+}
+
+export interface CustomerOrderDTO {
   id: number;
   tableNumber: number;
-  message: string | null;
-  status: 'ACTIVE' | 'RESOLVED';
-  createdAt: string;
+  status: string;       // OrderStatus as string
+  createdAt: string;    // ISO date string
+  items: ItemDTOHelper[];
+  totalPrice: number;   // BigDecimal mapped to number
+  paid: boolean;
+}
+
+// ── Authentication Types ──────────────────────────────────────────────
+export type Role = 'CUSTOMER' | 'WAITER' | 'KITCHEN' | 'MANAGER';
+
+export interface User {
+  id: number;
+  email: string;
+  role: Role;
+  firstName: string;
+  lastName: string;
+
 }
