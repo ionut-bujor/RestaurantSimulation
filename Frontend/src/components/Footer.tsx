@@ -30,7 +30,9 @@ const Footer: React.FC = () => {
             </li>
             <li className="flex items-center space-x-3">
               <span className="material-symbols-outlined text-primary text-lg">mail</span>
-              <span>EPMS-school@royalholloway.ac.uk</span>
+              <a href="mailto:EPMS-school@royalholloway.ac.uk" className="hover:underline">
+                EPMS-school@royalholloway.ac.uk
+                </a>
             </li>
             <li className="flex items-center space-x-3">
               <span className="material-symbols-outlined text-primary text-lg">call</span>
