@@ -16,7 +16,6 @@ export async function placeOrder(params: {
 }) {
   const { userId, tableNumber, cart } = params;
 
-  // 🔒 Prevent ordering when not logged in
   if (!userId) {
     throw new Error("You must be logged in to place an order.");
   }
@@ -30,7 +29,6 @@ export async function placeOrder(params: {
   }
 
   const created = await createOrder({ tableNumber });
-
   const orderId = created?.id;
 
   if (!orderId) {
@@ -65,13 +63,20 @@ export async function confirmTableOrder(
   return confirmOrder(orderId);
 }
 
-export async function fetchPreparingOrders(): Promise<CustomerOrderDTO[]> {
+// kitchen should see newly placed + in progress
+export async function fetchKitchenOrders(): Promise<CustomerOrderDTO[]> {
   const orders = await getAllOrders();
-  console.log("Kitchen orders from backend:", orders);
 
   return orders.filter(
     (order) => order.status === "PLACED" || order.status === "PREPARING"
   );
+}
+
+// use your existing confirm endpoint as the "start preparing" action
+export async function startPreparingKitchenOrder(
+  orderId: number
+): Promise<CustomerOrderDTO> {
+  return confirmOrder(orderId);
 }
 
 export async function readyKitchenOrder(
