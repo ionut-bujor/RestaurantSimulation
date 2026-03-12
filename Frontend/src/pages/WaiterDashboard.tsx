@@ -4,7 +4,12 @@ import CustomerDashboardHeader from "../components/CustomerDashboardHeader";
 import Footer from "../components/Footer";
 import TableNumberForm from "../components/TableNumberForm";
 import { useAuth } from "../context/AuthContext";
-import { fetchOrdersByTable, cancelTableOrder, confirmTableOrder } from "../services/orderservice";
+import {
+  fetchOrdersByTable,
+  cancelTableOrder,
+  confirmTableOrder,
+  updateTableOrderItem,
+} from "../services/orderservice";
 import { CustomerOrderDTO, ItemDTOHelper } from "../types";
 
 const WaiterDashboard: React.FC = () => {
@@ -16,6 +21,7 @@ const WaiterDashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [cancellingOrderId, setCancellingOrderId] = useState<number | null>(null);
   const [confirmingOrderId, setConfirmingOrderId] = useState<number | null>(null);
+  const [editingItemMap, setEditingItemMap] = useState<Record<string, boolean>>({});
 
   if (!isWaiter()) {
     return <Navigate to="/dashboard" replace />;
@@ -85,6 +91,98 @@ const WaiterDashboard: React.FC = () => {
     }
   };
 
+  const getItemKey = (orderId: number, menuItemId: number) => `${orderId}-${menuItemId}`;
+
+  const setItemPending = (itemKey: string, pending: boolean) => {
+    setEditingItemMap((prev) => {
+      if (!pending) {
+        const next = { ...prev };
+        delete next[itemKey];
+        return next;
+      }
+      return { ...prev, [itemKey]: true };
+    });
+  };
+
+  const applyDeltaLocally = (
+    order: CustomerOrderDTO,
+    menuItemId: number,
+    quantityDelta: number,
+  ): CustomerOrderDTO => {
+    const target = order.items.find((i) => i.menuItemId === menuItemId);
+    if (!target) {
+      return order;
+    }
+
+    const updatedItems = order.items.flatMap((item) => {
+      if (item.menuItemId !== menuItemId) {
+        return [item];
+      }
+
+      const nextQty = item.menuItemQuantity + quantityDelta;
+      if (nextQty <= 0) {
+        return [];
+      }
+
+      return [{ ...item, menuItemQuantity: nextQty }];
+    });
+
+    // Keep total in sync for immediate visual feedback when price is available.
+    const unitPrice = target.price;
+    const nextTotal =
+      typeof unitPrice === "number"
+        ? Math.max(0, order.totalPrice + quantityDelta * unitPrice)
+        : order.totalPrice;
+
+    return {
+      ...order,
+      items: updatedItems,
+      totalPrice: nextTotal,
+    };
+  };
+
+  const handleUpdateItemQuantity = async (
+    orderId: number,
+    menuItemId: number,
+    quantityDelta: number,
+  ) => {
+    const itemKey = getItemKey(orderId, menuItemId);
+    if (quantityDelta === 0 || editingItemMap[itemKey]) {
+      return;
+    }
+
+    let previousOrders: CustomerOrderDTO[] = [];
+    setItemPending(itemKey, true);
+    setError(null);
+
+    setOrders((prev) => {
+      previousOrders = prev;
+      return prev.map((order) => {
+        if (order.id !== orderId) {
+          return order;
+        }
+        return applyDeltaLocally(order, menuItemId, quantityDelta);
+      });
+    });
+
+    try {
+      const updated = await updateTableOrderItem(orderId, menuItemId, quantityDelta);
+      setOrders((prev) => prev.map((order) => (order.id === updated.id ? updated : order)));
+    } catch (e) {
+      setOrders(previousOrders);
+      const message = e instanceof Error ? e.message : "";
+      if (message.includes("HTTP 409")) {
+        setError("This order is no longer editable because it is not in PLACED status.");
+      } else if (message.includes("HTTP 404")) {
+        setError("The order or item could not be found. Please refresh table orders.");
+      } else {
+        setError("Could not update item quantity. Please try again.");
+      }
+    } finally {
+      setItemPending(itemKey, false);
+    }
+  };
+
   const handleCancelOrder = async (orderId: number) => {
     setCancellingOrderId(orderId);
     setError(null);
@@ -149,8 +247,8 @@ const WaiterDashboard: React.FC = () => {
                   <div className="space-y-4">
                     {order.items.map((item: ItemDTOHelper, index: number) => (
                       <div
-                        key={`${order.id}-${index}`}
-                        className="flex justify-between items-center p-4 bg-gray-50 rounded-xl shadow-sm border border-slate-100"
+                        key={`${order.id}-${item.menuItemId}-${index}`}
+                        className="flex justify-between items-start p-4 bg-gray-50 rounded-xl shadow-sm border border-slate-100"
                       >
                         <div>
                           <p className="font-semibold text-lg text-slate-800">
@@ -160,10 +258,37 @@ const WaiterDashboard: React.FC = () => {
                             Quantity: {item.menuItemQuantity}
                           </p>
                         </div>
-                        <div className="text-right text-slate-700">
-                          {item.price
-                            ? `GBP ${(item.menuItemQuantity * item.price).toFixed(2)}`
-                            : "-"}
+                        <div className="text-right text-slate-700 flex flex-col items-end gap-2">
+                          <span>
+                            {item.price
+                              ? `GBP ${(item.menuItemQuantity * item.price).toFixed(2)}`
+                              : "-"}
+                          </span>
+                          {order.status === "PLACED" && (
+                            <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-1 gap-1 shadow-sm">
+                              <button
+                                onClick={() => handleUpdateItemQuantity(order.id, item.menuItemId, 1)}
+                                disabled={!!editingItemMap[getItemKey(order.id, item.menuItemId)]}
+                                className="px-2.5 py-1 text-xs font-semibold rounded-md bg-green-50 text-green-700 hover:bg-green-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                              >
+                                +1
+                              </button>
+                              <button
+                                onClick={() => handleUpdateItemQuantity(order.id, item.menuItemId, -1)}
+                                disabled={!!editingItemMap[getItemKey(order.id, item.menuItemId)]}
+                                className="px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-50 text-amber-700 hover:bg-amber-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                              >
+                                -1
+                              </button>
+                              <button
+                                onClick={() => handleUpdateItemQuantity(order.id, item.menuItemId, -item.menuItemQuantity)}
+                                disabled={!!editingItemMap[getItemKey(order.id, item.menuItemId)]}
+                                className="px-2.5 py-1 text-xs font-semibold rounded-md bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}

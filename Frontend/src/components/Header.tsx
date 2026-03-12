@@ -20,7 +20,7 @@ const Header: React.FC<HeaderProps> = ({ cartCount, onCartClick }) => {
   const MyOrdersButton = (
     <button
       title={isWaiter() ? 'Order Board' : 'My Orders'}
-      onClick={() => window.location.href = '/dashboard'}
+      onClick={() => window.location.href = isWaiter() ? '/waiter-dashboard' : '/dashboard'}
       className="flex items-center space-x-2 px-5 py-2.5 rounded-full bg-primary text-white hover:bg-accent transition-all shadow-md shadow-primary/20 active:scale-95 mr-2"
     >
       <span className="text-sm font-bold uppercase tracking-wider">{isWaiter() ? 'Order Board' : 'My Orders'}</span>

@@ -1,3 +1,5 @@
+import { CustomerOrderDTO, UpdateOrderItemRequest } from "../types";
+
 export type CreateOrderRequest = {
   tableNumber: number;
 };
@@ -68,5 +70,16 @@ export async function cancelOrder(orderId: number): Promise<any | null> {
 export async function confirmOrder(orderId: number): Promise<any> {
   return http<any>(`/waiterDashboard/confirmOrder/${orderId}`, {
     method: "POST",
+  });
+}
+
+export async function updateOrderItem(
+  orderId: number,
+  menuItemId: number,
+  req: UpdateOrderItemRequest
+): Promise<CustomerOrderDTO> {
+  return http<CustomerOrderDTO>(`/waiterDashboard/orders/${orderId}/items/${menuItemId}`, {
+    method: "PATCH",
+    body: JSON.stringify(req),
   });
 }

@@ -3,6 +3,7 @@ import Menu from './pages/Menu'
 import Auth from './pages/Auth'
 import Register from './pages/Register'
 import CustomerDashboard from './pages/CustomerDashboard'
+import WaiterDashboard from './pages/WaiterDashboard'
 import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import { useAuth } from './context/AuthContext'
@@ -20,7 +21,8 @@ const App: React.FC = () => {
         <Route path='/register' element={<Register />}/>
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-confirmation" element={<OrderConfirmation />} />
-        <Route path="/dashboard" element={<CustomerDashboard />} />
+        <Route path="/dashboard" element={isWaiter() ? <WaiterDashboard /> : <CustomerDashboard />} />
+        <Route path="/waiter-dashboard" element={<WaiterDashboard />} />
         <Route path="/success" element={<StripeSuccess />} />
         <Route path ="/cancel" element = {<StripeCancel/>} />
 

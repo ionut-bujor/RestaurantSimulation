@@ -64,6 +64,10 @@ export interface CustomerOrderDTO {
   paid: boolean;
 }
 
+export interface UpdateOrderItemRequest {
+  quantityDelta: number;
+}
+
 // ── Authentication Types ──────────────────────────────────────────────
 export type Role = 'CUSTOMER' | 'WAITER' | 'KITCHEN' | 'MANAGER';
 
