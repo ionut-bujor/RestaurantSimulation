@@ -36,7 +36,7 @@ const Footer: React.FC = () => {
             </li>
             <li className="flex items-center space-x-3">
               <span className="material-symbols-outlined text-primary text-lg">call</span>
-              <span>+44 1784 434455</span>
+              <a href="tel:+441784434455" className="hover:underline">+44 1784 434455</a>
             </li>
           </ul>
         </div>
