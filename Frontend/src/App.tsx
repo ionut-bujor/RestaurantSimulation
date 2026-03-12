@@ -6,27 +6,36 @@ import CustomerDashboard from './pages/CustomerDashboard'
 import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import WaiterDashboard from './pages/WaiterDashboard'
-import { useAuth } from './context/AuthContext'
 import KitchenDashboard from './pages/KitchenDashboard'
+import { useAuth } from './context/AuthContext'
 
 const App: React.FC = () => {
-  const { isWaiter } = useAuth();
+  const { isWaiter, isKitchen } = useAuth();
 
   return (
     <Router>
       <Routes>
-        <Route path='/' element={<Menu />}/>
-        <Route path='/portal' element={<Auth />}/>
-        <Route path='/register' element={<Register />}/>
+        <Route path='/' element={<Menu />} />
+        <Route path='/portal' element={<Auth />} />
+        <Route path='/register' element={<Register />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-confirmation" element={<OrderConfirmation />} />
-        <Route path="/dashboard" element={isWaiter() ? <WaiterDashboard /> : <CustomerDashboard />} />
-         <Route path="/kitchen-dashboard" element={<KitchenDashboard />} />
-
+        <Route
+          path="/dashboard"
+          element={
+            isKitchen() ? (
+              <KitchenDashboard />
+            ) : isWaiter() ? (
+              <WaiterDashboard />
+            ) : (
+              <CustomerDashboard />
+            )
+          }
+        />
+        <Route path="/kitchen-dashboard" element={<KitchenDashboard />} />
       </Routes>
     </Router>
   )
-
 };
 
 export default App;
