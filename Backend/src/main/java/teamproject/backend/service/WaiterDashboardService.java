@@ -58,6 +58,12 @@ public class WaiterDashboardService {
         HttpStatus.NOT_FOUND,
         "The Order number: " + id + " cannot be found."
       ));
+    if (order.getStatus() != OrderStatus.PLACED) {
+      throw new ResponseStatusException(
+      HttpStatus.CONFLICT,
+      "Order " + id + " has already been confirmed."
+      );
+    }
     order.setStatus(OrderStatus.PREPARING);
     CustomerOrder confirmedOrder = orderRepository.save(order);
     return orderMapper.orderToDto(confirmedOrder);
@@ -99,5 +105,50 @@ public class WaiterDashboardService {
     }
     CustomerOrder saved = orderRepository.save(order);
     return orderMapper.orderToDto(saved);
+  }
+
+  /**
+   * This changes an order status to delivered.
+   *
+   * @param id The id of the order.
+   * @return The order with a delivered status.
+   */
+  @Transactional
+  public CustomerOrderDTO deliverOrder(Long id) {
+    CustomerOrder order = orderRepository.findById(id).orElseThrow(
+        () -> new ResponseStatusException(
+        HttpStatus.NOT_FOUND,
+        "The Order number: " + id + " cannot be found."
+      ));
+    if (order.getStatus() != OrderStatus.READY) {
+      throw new ResponseStatusException(
+        HttpStatus.CONFLICT,
+        "Order " + id + " is not ready for delivery."
+      );
+    }
+    order.setStatus(OrderStatus.DELIVERED);
+    CustomerOrder delivered = orderRepository.save(order);
+    return orderMapper.orderToDto(delivered);
+  }
+
+  /**
+   * This cancels an order only if its Enum is PLACED.
+   *
+   * @param id The id of the order.
+   */
+  @Transactional
+  public void cancelOrder(Long id) {
+    CustomerOrder order = orderRepository.findById(id).orElseThrow(
+        () -> new ResponseStatusException(
+        HttpStatus.NOT_FOUND,
+        "The Order number: " + id + " cannot be found."
+      ));
+    if (order.getStatus() != OrderStatus.PLACED) {
+      throw new ResponseStatusException(
+        HttpStatus.CONFLICT,
+        "Order " + id + " can no longer be cancelled."
+      );
+    }
+    orderRepository.delete(order);
   }
 }
