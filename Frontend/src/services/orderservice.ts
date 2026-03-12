@@ -14,7 +14,12 @@ export async function placeOrder(params: {
   tableNumber: number;
   cart: CartItem[];
 }) {
-  const { tableNumber, cart } = params;
+  const { userId, tableNumber, cart } = params;
+
+  // 🔒 Prevent ordering when not logged in
+  if (!userId) {
+    throw new Error("You must be logged in to place an order.");
+  }
 
   if (!Number.isInteger(tableNumber) || tableNumber <= 0) {
     throw new Error("Table number must be a positive integer.");
@@ -27,6 +32,7 @@ export async function placeOrder(params: {
   const created = await createOrder({ tableNumber });
 
   const orderId = created?.id;
+
   if (!orderId) {
     throw new Error("Backend did not return an order id.");
   }
@@ -61,7 +67,11 @@ export async function confirmTableOrder(
 
 export async function fetchPreparingOrders(): Promise<CustomerOrderDTO[]> {
   const orders = await getAllOrders();
-  return orders.filter((order) => order.status === "PREPARING");
+  console.log("Kitchen orders from backend:", orders);
+
+  return orders.filter(
+    (order) => order.status === "PLACED" || order.status === "PREPARING"
+  );
 }
 
 export async function readyKitchenOrder(
