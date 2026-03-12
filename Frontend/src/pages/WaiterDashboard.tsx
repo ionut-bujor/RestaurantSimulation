@@ -4,7 +4,7 @@ import CustomerDashboardHeader from "../components/CustomerDashboardHeader";
 import Footer from "../components/Footer";
 import TableNumberForm from "../components/TableNumberForm";
 import { useAuth } from "../context/AuthContext";
-import { fetchOrdersByTable } from "../services/orderservice";
+import { fetchOrdersByTable, cancelTableOrder } from "../services/orderservice";
 import { CustomerOrderDTO, ItemDTOHelper } from "../types";
 
 const WaiterDashboard: React.FC = () => {
@@ -14,6 +14,7 @@ const WaiterDashboard: React.FC = () => {
   const [orders, setOrders] = useState<CustomerOrderDTO[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cancellingOrderId, setCancellingOrderId] = useState<number | null>(null);
 
   if (!isWaiter()) {
     return <Navigate to="/dashboard" replace />;
@@ -42,6 +43,33 @@ const WaiterDashboard: React.FC = () => {
       setError(null);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCancelOrder = async (orderId: number) => {
+    setCancellingOrderId(orderId);
+    setError(null);
+
+    try {
+      const updated = await cancelTableOrder(orderId);
+
+      setOrders((prev) =>
+        prev.map((order) => {
+          if (order.id !== orderId) {
+            return order;
+          }
+
+          if (!updated) {
+            return { ...order, status: "CANCELLED" };
+          }
+
+          return { ...order, ...updated };
+        })
+      );
+    } catch {
+      setError("Could not cancel order. Please try again.");
+    } finally {
+      setCancellingOrderId(null);
     }
   };
 
@@ -122,6 +150,15 @@ const WaiterDashboard: React.FC = () => {
                     <p className="text-xl font-bold text-primary">
                       Total: GBP {order.totalPrice.toFixed(2)}
                     </p>
+                    {order.status !== "DELIVERED" && order.status !== "CANCELLED" && (
+                      <button
+                        onClick={() => handleCancelOrder(order.id)}
+                        disabled={cancellingOrderId === order.id}
+                        className="w-full mt-2 px-4 py-2 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {cancellingOrderId === order.id ? "Cancelling..." : "Cancel Order"}
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}

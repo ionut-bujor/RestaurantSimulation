@@ -44,3 +44,25 @@ export async function getOrdersByTable(tableNumber: number): Promise<any[]> {
     method: "GET",
   });
 }
+
+export async function cancelOrder(orderId: number): Promise<any | null> {
+  const res = await fetch(`${BASE_URL}${API_PREFIX}/waiterDashboard/cancelOrder/${orderId}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`HTTP ${res.status} ${res.statusText}: ${text}`);
+  }
+
+  if (res.status === 204) {
+    return null;
+  }
+
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+
