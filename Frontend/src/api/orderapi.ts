@@ -3,7 +3,7 @@ export type CreateOrderRequest = {
 };
 
 export type AddItemRequest = {
-  id: number; // menu item id
+  id: number;
   quantity: number;
 };
 
