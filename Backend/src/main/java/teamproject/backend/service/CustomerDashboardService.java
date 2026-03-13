@@ -69,8 +69,6 @@ public class CustomerDashboardService {
     List<CustomerOrder> matchingOrders = customerOrderRepo.findByUserId(id);
 
     return matchingOrders.stream()
-        .filter(order -> !order.getStatus().equals(OrderStatus.DELIVERED))
-        .filter(order -> !order.isPaid())
         .map(orderMapper::orderToDto)
         .toList();
   }
