@@ -1,7 +1,5 @@
 package teamproject.backend.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stripe.Stripe;
 import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
@@ -181,20 +179,15 @@ public class StripeService {
 
   public void handleWebhook(String payload, String sigHeader) throws Exception {
     Event event = Webhook.constructEvent(payload, sigHeader, webhookSecret);
-    System.out.println("Event type: " + event.getType());
 
     if ("checkout.session.completed".equals(event.getType())) {
-      ObjectMapper mapper = new ObjectMapper();
-      JsonNode root = mapper.readTree(event.getDataObjectDeserializer().getRawJson());
-      String orderId = root.get("metadata").get("orderId").asText();
+      Session session = (Session) event.getDataObjectDeserializer().deserializeUnsafe();
 
-      System.out.println("Order ID: " + orderId);
-
-      CustomerOrder order = findCustomerOrder(Long.parseLong(orderId));
-      order.setStatus(OrderStatus.DELIVERED);
+      Long orderId = Long.parseLong(session.getMetadata().get("orderId"));
+      CustomerOrder order = findCustomerOrder(orderId);
+      // order.setStatus(OrderStatus.DELIVERED);
       order.setPaid(true);
       customerOrders.save(order);
-      System.out.println("Order " + orderId + " marked as paid and delivered");
     }
   }
 }
