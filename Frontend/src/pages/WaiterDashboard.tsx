@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import CustomerDashboardHeader from "../components/CustomerDashboardHeader";
 import Footer from "../components/Footer";
@@ -8,9 +8,12 @@ import {
   fetchOrdersByTable,
   cancelTableOrder,
   confirmTableOrder,
+  deliverTableOrder,
   updateTableOrderItem,
 } from "../services/orderservice";
 import { CustomerOrderDTO, ItemDTOHelper } from "../types";
+
+const DELIVERED_REMOVE_DELAY_MS = 4000;
 
 const WaiterDashboard: React.FC = () => {
   const { isWaiter } = useAuth();
@@ -21,7 +24,15 @@ const WaiterDashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [cancellingOrderId, setCancellingOrderId] = useState<number | null>(null);
   const [confirmingOrderId, setConfirmingOrderId] = useState<number | null>(null);
+  const [deliveringOrderId, setDeliveringOrderId] = useState<number | null>(null);
   const [editingItemMap, setEditingItemMap] = useState<Record<string, boolean>>({});
+  const deliveryTimersRef = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
+
+  useEffect(() => {
+    return () => {
+      Object.values(deliveryTimersRef.current).forEach(clearTimeout);
+    };
+  }, []);
 
   if (!isWaiter()) {
     return <Navigate to="/dashboard" replace />;
@@ -210,6 +221,44 @@ const WaiterDashboard: React.FC = () => {
     }
   };
 
+  const scheduleDeliveredRemoval = (orderId: number) => {
+    const existingTimer = deliveryTimersRef.current[orderId];
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+    }
+
+    deliveryTimersRef.current[orderId] = setTimeout(() => {
+      setOrders((prev) => prev.filter((order) => order.id !== orderId));
+      delete deliveryTimersRef.current[orderId];
+    }, DELIVERED_REMOVE_DELAY_MS);
+  };
+
+  const handleDeliverOrder = async (orderId: number) => {
+    if (deliveringOrderId === orderId) {
+      return;
+    }
+
+    setDeliveringOrderId(orderId);
+    setError(null);
+
+    try {
+      const updated = await deliverTableOrder(orderId);
+      setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+      scheduleDeliveredRemoval(orderId);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "";
+      if (message.includes("HTTP 409")) {
+        setError("This order can only be delivered when it is in READY status.");
+      } else if (message.includes("HTTP 404")) {
+        setError("The order could not be found. Please refresh table orders.");
+      } else {
+        setError("Could not mark order as delivered. Please try again.");
+      }
+    } finally {
+      setDeliveringOrderId(null);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <CustomerDashboardHeader />
@@ -336,6 +385,16 @@ const WaiterDashboard: React.FC = () => {
                         className="w-full mt-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
                         {confirmingOrderId === order.id ? "Confirming..." : "Confirm Order"}
+                      </button>
+                    )}
+
+                    {order.status === "READY" && (
+                      <button
+                        onClick={() => handleDeliverOrder(order.id)}
+                        disabled={deliveringOrderId === order.id}
+                        className="w-full mt-2 px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {deliveringOrderId === order.id ? "Delivering..." : "Mark Delivered"}
                       </button>
                     )}
                   </div>

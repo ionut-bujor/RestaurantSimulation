@@ -73,13 +73,19 @@ export async function confirmOrder(orderId: number): Promise<any> {
   });
 }
 
+export async function deliverOrder(orderId: number): Promise<CustomerOrderDTO> {
+  return http<CustomerOrderDTO>(`/waiterDashboard/deliverOrder/${orderId}`, {
+    method: "POST",
+  });
+}
+
 export async function updateOrderItem(
   orderId: number,
   menuItemId: number,
   req: UpdateOrderItemRequest
 ): Promise<CustomerOrderDTO> {
   return http<CustomerOrderDTO>(`/waiterDashboard/orders/${orderId}/items/${menuItemId}`, {
-    method: "PATCH",
+    method: "POST",
     body: JSON.stringify(req),
   });
 }
