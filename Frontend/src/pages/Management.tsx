@@ -2,6 +2,10 @@ import React, { useState } from "react";
 import ButtonlessHeader from "../components/ButtonlessHeader";
 
 const management: React.FC = () => {
+	async () => {
+
+	}
+
 	return (
 		<main>
 			<ButtonlessHeader />
@@ -19,6 +23,12 @@ const management: React.FC = () => {
 					<input type="password" placeholder="Password" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
 
 					/>
+
+					<select className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
+						<option value="CUSTOMER">Customer</option>
+						<option value="WAITER">Waiter</option>
+						<option value="KITCHEN">Kitchen</option>
+					</select>
 
 					<button className="w-full bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95">
 						Add User
