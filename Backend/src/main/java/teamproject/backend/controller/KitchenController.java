@@ -14,7 +14,7 @@ import teamproject.backend.security.RequireRole;
 import teamproject.backend.service.OrderService;
 
 /**
- * This is the controller for the kitchen dashboard.
+ * This class handles kitchen dashboard requests.
  */
 @RestController
 @RequestMapping("/api/v1/kitchenDashboard")
@@ -23,16 +23,23 @@ public class KitchenController {
   private final CustomerOrderRepository customerOrderRepository;
   private final OrderService orderService;
 
+  /**
+   * This is the constructor for the controller.
+   *
+   * @param customerOrderRepository This uses the customer order repository.
+   * @param orderService This uses the Order Service class.
+   */
   public KitchenController(CustomerOrderRepository customerOrderRepository,
       OrderService orderService) {
     this.customerOrderRepository = customerOrderRepository;
     this.orderService = orderService;
   }
 
-  
-
   /**
-   * Change an order from PREPARING to READY.
+   * This changes the order status to ready.
+   *
+   * @param id this is the given id.
+   * @return this returns the updated order in JSON.
    */
   @PostMapping("/readyOrder/{id}")
   @RequireRole({Role.KITCHEN})
