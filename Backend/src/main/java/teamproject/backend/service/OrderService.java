@@ -34,15 +34,14 @@ public class OrderService {
   private final OrderMapper orderMapper;
 
   /**
-  * Constructor for Order service.
-  *
-  * @param orderRepository calls the CustomerOrderRepository.
-  *
-  * @param orderMapper uses the orderMapper class.
-  */
-  public OrderService(CustomerOrderRepository orderRepository, OrderMapper orderMapper, 
-      MenuItemRepository menuItemRepository,
-      UserRepository userRepository) {
+   * Constructor for Order service.
+   *
+   * @param orderRepository calls the CustomerOrderRepository.
+   *
+   * @param orderMapper uses the orderMapper class.
+   */
+  public OrderService(CustomerOrderRepository orderRepository, OrderMapper orderMapper,
+      MenuItemRepository menuItemRepository, UserRepository userRepository) {
     this.orderMapper = orderMapper;
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
@@ -51,40 +50,38 @@ public class OrderService {
 
 
   /**
-  * This fetches all orders.
-  *
-  * @return this returns all of the orders from the order repository.
-  */
+   * This fetches all orders.
+   *
+   * @return this returns all of the orders from the order repository.
+   */
   @Transactional(readOnly = true)
   public List<CustomerOrderDTO> getAllOrders() {
-    return orderRepository.findAll().stream()
-        .map(orderMapper::orderToDto)
+    return orderRepository.findAll().stream().map(orderMapper::orderToDto)
         .collect(Collectors.toList());
   }
 
 
   /**
-  * This fetches each order by their id.
-  *
-  * @param id this is the id for an order.
-  * @return this returns the order.
-  */
+   * This fetches each order by their id.
+   *
+   * @param id this is the id for an order.
+   * @return this returns the order.
+   */
   @Transactional
   public CustomerOrderDTO getOrderById(Long id) {
     CustomerOrder order = orderRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(
-          HttpStatus.NOT_FOUND,
-          "The Order number: " + id + " cannot be found"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+            "The Order number: " + id + " cannot be found"));
     return orderMapper.orderToDto(order);
   }
 
   /**
-  * This creates an order for a table number.
-  *
-  * @param body This holds the items the customer orders.
-  * @param session This checks for the user in the session.
-  * @return This returns the order for the customer.
-  */
+   * This creates an order for a table number.
+   *
+   * @param body This holds the items the customer orders.
+   * @param session This checks for the user in the session.
+   * @return This returns the order for the customer.
+   */
   @Transactional
   public CustomerOrderDTO createOrder(CreateOrderRequest body, HttpSession session) {
     if (session == null) {
@@ -96,12 +93,11 @@ public class OrderService {
     if (id == null) {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User ID not found");
     }
-    
-    User user = userRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(
-        HttpStatus.UNAUTHORIZED, "User not found"));
 
-    
+    User user = userRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+
+
     CustomerOrder order = new CustomerOrder(body.getTableNumber());
     order.setUser(user);
     order.setStatus(OrderStatus.PLACED);
@@ -158,8 +154,8 @@ public class OrderService {
   }
 
   /**
-   * This allows items to be removed from a customer's order.
-   * Only orders with status PLACED can be modified and only by their owner.
+   * This allows items to be removed from a customer's order. Only orders with status PLACED can be
+   * modified and only by their owner.
    *
    * @param orderId This is the id of the order.
    * @param menuItemid This is the id of the menu item to remove.
@@ -167,8 +163,7 @@ public class OrderService {
    * @return This returns the updated order in DTO form.
    */
   @Transactional
-  public CustomerOrderDTO removeItemFromOrder(Long orderId, Long menuItemid,
-      HttpSession session) {
+  public CustomerOrderDTO removeItemFromOrder(Long orderId, Long menuItemid, HttpSession session) {
 
     if (session == null) {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not logged in");
@@ -196,11 +191,13 @@ public class OrderService {
 
     if (order.getItems().isEmpty()) {
       orderRepository.delete(order);
-      throw new ResponseStatusException(HttpStatus.NO_CONTENT, "Order is now empty and has been removed");
+      throw new ResponseStatusException(HttpStatus.NO_CONTENT,
+          "Order is now empty and has been removed");
     }
 
     return orderMapper.orderToDto(order);
   }
+
   /**
    * This handles the validation logic for Customer Orders.
    *
@@ -208,10 +205,9 @@ public class OrderService {
    * @return This returns whether the Order is valid.
    */
   private CustomerOrder getValidCustomerOrder(Long orderid) {
-    return orderRepository.findById(orderid).orElseThrow(() -> 
-        new ResponseStatusException(
-          HttpStatus.NOT_FOUND,
-          "The Order number: " + orderid + " cannot be found"));
+    return orderRepository.findById(orderid)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+            "The Order number: " + orderid + " cannot be found"));
   }
 
   /**
@@ -221,16 +217,15 @@ public class OrderService {
    * @return This returns whether the Menu Item is valid.
    */
   private MenuItem getValidMenuItem(Long menuItemid) {
-    return menuItemRepository.findById(menuItemid).orElseThrow(() ->
-        new ResponseStatusException(
-          HttpStatus.NOT_FOUND,
-          "The MenuItem with this id: " + menuItemid + " cannot be found"));
+    return menuItemRepository.findById(menuItemid)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+            "The MenuItem with this id: " + menuItemid + " cannot be found"));
   }
 
   /**
-   * Cancels a customer's order by deleting it from the repository.
-   * Only orders with status PLACED can be cancelled, and only by their owner.
-   * The deleted order is returned as a DTO for confirmation purposes.
+   * Cancels a customer's order by deleting it from the repository. Only orders with status PLACED
+   * can be cancelled, and only by their owner. The deleted order is returned as a DTO for
+   * confirmation purposes.
    *
    * @param orderId the ID of the order to cancel.
    * @param session the current HTTP session used to identify the logged-in user.
