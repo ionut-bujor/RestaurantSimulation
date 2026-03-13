@@ -92,12 +92,18 @@ const CustomerDashboard: React.FC = () => {
   const handleRemoveItem = async (orderId: number, menuItemId: number) => {
     try {
       const res = await fetch(
-        `http://localhost:8080/api/v1/orders/${orderId}/items/${menuItemId}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-        },
+          `http://localhost:8080/api/v1/orders/${orderId}/items/${menuItemId}`,
+          {
+            method: "DELETE",
+            credentials: "include",
+          },
       );
+
+      if (res.status === 204) {
+        // Order was deleted because it became empty — remove it from state
+        setOrders(prev => prev.filter(order => order.id !== orderId));
+        return;
+      }
 
       if (!res.ok) {
         const text = await res.text();
@@ -106,7 +112,7 @@ const CustomerDashboard: React.FC = () => {
 
       const updatedOrder: CustomerOrderDTO = await res.json();
       setOrders(prev =>
-        prev.map(order => (order.id === updatedOrder.id ? updatedOrder : order)),
+          prev.map(order => (order.id === updatedOrder.id ? updatedOrder : order)),
       );
     } catch (err) {
       console.error("Remove item error:", err);
