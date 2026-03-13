@@ -2,7 +2,17 @@ import React, { useState } from "react";
 import ButtonlessHeader from "../components/ButtonlessHeader";
 
 const management: React.FC = () => {
-	async () => {
+
+	try {
+		const request: Request = new Request("http://localhost:8080/api/v1/user/getAllUsers", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/x-www-form-urlencoded",
+			},
+			credentials: "include",
+			body: new URLSearchParams()
+		})
+	} catch (err) {
 
 	}
 
