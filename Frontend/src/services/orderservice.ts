@@ -14,11 +14,7 @@ export async function placeOrder(params: {
   tableNumber: number;
   cart: CartItem[];
 }) {
-  const { userId, tableNumber, cart } = params;
-
-  if (!userId) {
-    throw new Error("You must be logged in to place an order.");
-  }
+  const { tableNumber, cart } = params;
 
   if (!Number.isInteger(tableNumber) || tableNumber <= 0) {
     throw new Error("Table number must be a positive integer.");
