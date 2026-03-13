@@ -113,9 +113,4 @@ export async function readyKitchenOrder(orderId: number): Promise<CustomerOrderD
   return markOrderReady(orderId);
 }
 
-export async function readyKitchenOrder(
-  orderId: number
-): Promise<CustomerOrderDTO> {
-  return markOrderReady(orderId);
-}
->>>>>>> main
+
