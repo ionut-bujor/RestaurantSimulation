@@ -6,38 +6,43 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import teamproject.backend.dto.CustomerOrderDTO;
+import teamproject.backend.model.CustomerOrder;
+import teamproject.backend.model.OrderStatus;
 import teamproject.backend.model.Role;
+import teamproject.backend.repository.CustomerOrderRepository;
 import teamproject.backend.security.RequireRole;
-import teamproject.backend.service.KitchenDashboardService;
+import teamproject.backend.service.OrderService;
 
 /**
- *This is the controller for the kitchen Dashboard.
+ * This is the controller for the kitchen dashboard.
  */
 @RestController
 @RequestMapping("/api/v1/kitchenDashboard")
 public class KitchenController {
 
-  private final KitchenDashboardService kitchenService;
- 
-  /**
-   * This constructs the controller for kitchen service.
-   *
-   * @param kitchenService This holds the business logic for kitchen controller.
-   */
-  public KitchenController(KitchenDashboardService kitchenService) {
-    this.kitchenService = kitchenService;
+  private final CustomerOrderRepository customerOrderRepository;
+  private final OrderService orderService;
+
+  public KitchenController(CustomerOrderRepository customerOrderRepository,
+      OrderService orderService) {
+    this.customerOrderRepository = customerOrderRepository;
+    this.orderService = orderService;
   }
 
+  
+
   /**
-   * This changes the status of an order to ready.
-   *
-   * @param id The id of the order.
-   * @return The updated order DTO
+   * Change an order from PREPARING to READY.
    */
   @PostMapping("/readyOrder/{id}")
   @RequireRole({Role.KITCHEN})
   public ResponseEntity<CustomerOrderDTO> readyOrder(@PathVariable Long id) {
-    CustomerOrderDTO updated = kitchenService.readyOrder(id);
-    return ResponseEntity.ok(updated);
+    CustomerOrder order = customerOrderRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("Order not found"));
+
+    order.setStatus(OrderStatus.READY);
+    customerOrderRepository.save(order);
+
+    return ResponseEntity.ok(orderService.getOrderById(id));
   }
 }
