@@ -32,6 +32,15 @@ const management: React.FC = () => {
 					<p className="font-bold text-darkGreen">N/A</p>
 					<p className="font-bold text-primary">Role:</p>
 					<p className="font-bold text-darkGreen">N/A</p>
+
+					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95 invisible">
+						Spacing button because I couldn't figure out how to get the button at the bottom...
+					</button>
+
+					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95">
+						Delete User
+					</button>
+
 				</div>
 
 				<div id="memberPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[440px] max-h-[440px] min-w-[275px] overflow-y-auto">
