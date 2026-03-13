@@ -3,9 +3,11 @@ import { Navigate } from "react-router-dom";
 import CustomerDashboardHeader from "../components/CustomerDashboardHeader";
 import Footer from "../components/Footer";
 import TableNumberForm from "../components/TableNumberForm";
+import AlertCard from "../components/AlertCard";
+import CreateAlertForm, { CreateAlertFormValues } from "../components/CreateAlertForm";
 import { useAuth } from "../context/AuthContext";
 import { fetchOrdersByTable, confirmTableOrder } from "../services/orderservice";
-import { CustomerOrderDTO, ItemDTOHelper } from "../types";
+import { CustomerOrderDTO, ItemDTOHelper, Alert } from "../types";
 
 const WaiterDashboard: React.FC = () => {
   const { isWaiter } = useAuth();
@@ -16,8 +18,26 @@ const WaiterDashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [confirmingOrderId, setConfirmingOrderId] = useState<number | null>(null);
 
+  const [activeTab, setActiveTab] = useState<'orders' | 'alerts'>('orders');
+  const [alerts, setAlerts] = useState<Alert[]>(() => {
+    const saved = localStorage.getItem('waiterAlerts');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse alerts from localStorage", e);
+      }
+    }
+    return [];
+  });
+
+  // Save to localStorage whenever alerts change
+  React.useEffect(() => {
+    localStorage.setItem('waiterAlerts', JSON.stringify(alerts));
+  }, [alerts]);
+
   if (!isWaiter()) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   const getElapsedTime = (createdAt: string): string => {
@@ -83,34 +103,86 @@ const WaiterDashboard: React.FC = () => {
     }
   };
 
+  const handleCreateAlert = (values: CreateAlertFormValues) => {
+    const newAlert: Alert = {
+      id: Date.now(),
+      tableNumber: values.tableNumber,
+      message: values.message,
+      status: 'ACTIVE',
+      createdAt: new Date().toISOString(),
+    };
+    setAlerts(prev => [newAlert, ...prev]);
+  };
+
+  const handleResolveAlert = (id: number) => {
+    setAlerts(prev =>
+      prev.map(alert =>
+        alert.id === id ? { ...alert, status: 'RESOLVED' } : alert
+      )
+    );
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <CustomerDashboardHeader />
 
       <main className="flex-grow pt-28 px-6">
         <div className="max-w-6xl mx-auto space-y-10">
-          <h1 className="text-4xl font-bold text-slate-800">Order Board</h1>
-
-          <TableNumberForm
-            value={tableNumber}
-            onChange={setTableNumber}
-            onSubmit={handleFetchByTable}
-            loading={loading}
-            errorMessage={error}
-            submitLabel="Show Table Orders"
-          />
-
-          {selectedTable !== null && !loading && orders.length === 0 && (
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 p-8 text-slate-600 font-medium">
-              No active orders found for table {selectedTable}.
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h1 className="text-4xl font-bold text-slate-800">
+              {activeTab === 'orders' ? 'Order Board' : 'Alerts Board'}
+            </h1>
+            <div className="flex bg-slate-100 p-1 rounded-xl">
+              <button
+                onClick={() => setActiveTab('orders')}
+                className={`flex-1 sm:flex-none px-6 py-2 rounded-lg font-bold text-sm uppercase tracking-wider transition-all ${
+                  activeTab === 'orders'
+                    ? 'bg-white text-primary shadow-sm'
+                    : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                Orders
+              </button>
+              <button
+                onClick={() => setActiveTab('alerts')}
+                className={`flex-1 sm:flex-none px-6 py-2 rounded-lg font-bold text-sm uppercase tracking-wider transition-all ${
+                  activeTab === 'alerts'
+                    ? 'bg-white text-primary shadow-sm'
+                    : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                Alerts
+                {alerts.filter(a => a.status === 'ACTIVE').length > 0 && (
+                  <span className="ml-2 px-1.5 py-0.5 bg-red-500 text-white text-[10px] rounded-full">
+                    {alerts.filter(a => a.status === 'ACTIVE').length}
+                  </span>
+                )}
+              </button>
             </div>
-          )}
+          </div>
 
-          {orders.length > 0 && (
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold text-slate-800">
-                Orders for Table {selectedTable}
-              </h2>
+          {activeTab === 'orders' ? (
+            <>
+              <TableNumberForm
+                value={tableNumber}
+                onChange={setTableNumber}
+                onSubmit={handleFetchByTable}
+                loading={loading}
+                errorMessage={error}
+                submitLabel="Show Table Orders"
+              />
+
+              {selectedTable !== null && !loading && orders.length === 0 && (
+                <div className="rounded-2xl border border-slate-100 bg-slate-50 p-8 text-slate-600 font-medium">
+                  No active orders found for table {selectedTable}.
+                </div>
+              )}
+
+              {orders.length > 0 && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-slate-800">
+                    Orders for Table {selectedTable}
+                  </h2>
 
               {orders.map((order) => (
                 <div
@@ -177,6 +249,26 @@ const WaiterDashboard: React.FC = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+          </>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-8 items-start">
+              <div className="md:col-span-1">
+                <CreateAlertForm onSubmit={handleCreateAlert} />
+              </div>
+              <div className="md:col-span-2 space-y-4">
+                <h2 className="text-2xl font-bold text-slate-800 mb-6">Active & Recent Alerts</h2>
+                {alerts.length === 0 ? (
+                  <div className="rounded-2xl border border-slate-100 bg-slate-50 p-8 text-slate-600 font-medium">
+                    No alerts have been created yet.
+                  </div>
+                ) : (
+                  alerts.map(alert => (
+                    <AlertCard key={alert.id} alert={alert} onResolve={handleResolveAlert} />
+                  ))
+                )}
+              </div>
             </div>
           )}
         </div>
