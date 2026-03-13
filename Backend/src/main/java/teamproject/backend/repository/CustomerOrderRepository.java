@@ -15,6 +15,4 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
   List<CustomerOrder> findByTableNumber(int tableNumber);
 
   List<CustomerOrder> findByTableNumberAndStatus(int tableNumber, OrderStatus status);
-
-  CustomerOrder delete(Optional<CustomerOrder> byId);
 }
