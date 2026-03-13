@@ -29,6 +29,7 @@ export async function placeOrder(params: {
   }
 
   const created = await createOrder({ tableNumber });
+
   const orderId = created?.id;
 
   if (!orderId) {
@@ -63,20 +64,9 @@ export async function confirmTableOrder(
   return confirmOrder(orderId);
 }
 
-// kitchen should see newly placed + in progress
 export async function fetchKitchenOrders(): Promise<CustomerOrderDTO[]> {
   const orders = await getAllOrders();
-
-  return orders.filter(
-    (order) => order.status === "PLACED" || order.status === "PREPARING"
-  );
-}
-
-// use your existing confirm endpoint as the "start preparing" action
-export async function startPreparingKitchenOrder(
-  orderId: number
-): Promise<CustomerOrderDTO> {
-  return confirmOrder(orderId);
+  return orders.filter((order) => order.status === "PREPARING");
 }
 
 export async function readyKitchenOrder(
