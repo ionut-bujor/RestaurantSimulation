@@ -10,6 +10,8 @@ import KitchenDashboard from './pages/KitchenDashboard'
 import StripeSuccess from './pages/StripeSuccess'
 import StripeCancel from './pages/StripeCancel'
 import { useAuth } from './context/AuthContext'
+import StripeSuccess from './pages/StripeSuccess'
+import StripeCancel from './pages/StripeCancel'
 
 const App: React.FC = () => {
   const { isWaiter, isKitchen } = useAuth();
@@ -37,6 +39,15 @@ const App: React.FC = () => {
           }
         />
         <Route path='/kitchen-dashboard' element={<KitchenDashboard />} />
+        <Route path='/' element={<Menu />}/>
+        <Route path='/portal' element={<Auth />}/>
+        <Route path='/register' element={<Register />}/>
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-confirmation" element={<OrderConfirmation />} />
+        <Route path="/dashboard" element={<CustomerDashboard />} />
+        <Route path="/success" element={<StripeSuccess />} />
+        <Route path ="/cancel" element = {<StripeCancel/>} />
+
       </Routes>
     </Router>
   );

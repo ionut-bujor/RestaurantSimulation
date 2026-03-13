@@ -30,11 +30,13 @@ const Footer: React.FC = () => {
             </li>
             <li className="flex items-center space-x-3">
               <span className="material-symbols-outlined text-primary text-lg">mail</span>
-              <span>EPMS-school@royalholloway.ac.uk</span>
+              <a href="mailto:EPMS-school@royalholloway.ac.uk" className="hover:underline">
+                EPMS-school@royalholloway.ac.uk
+                </a>
             </li>
             <li className="flex items-center space-x-3">
               <span className="material-symbols-outlined text-primary text-lg">call</span>
-              <span>+44 1784 434455</span>
+              <a href="tel:+441784434455" className="hover:underline">+44 1784 434455</a>
             </li>
           </ul>
         </div>
@@ -57,9 +59,11 @@ const Footer: React.FC = () => {
         </div>
       </div>
       <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-slate-100 text-[10px] uppercase tracking-widest flex flex-col md:flex-row justify-between items-center gap-4">
-        <span>© 2024 Oaxaca Mexican Heritage. Refined Gastronomy.</span>
+        <span>© 2026 Oaxaca Mexican Heritage. Refined Gastronomy.</span>
         <div className="space-x-8">
-          <a className="hover:text-primary transition-colors" href="portal">Staff Portal</a>
+          <a className="hover:text-primary hover:scale-105 transition-all" href="portal">Staff Portal</a>
+          <a className="hover:text-primary hover:scale-105 transition-all" href="#">Privacy Policy</a>
+          <a className="hover:text-primary hover:scale-105 transition-all" href="#">Terms of Service</a>
           <a className="hover:text-primary transition-colors" href="#">Privacy Policy</a>
           <a className="hover:text-primary transition-colors" href="#">Terms of Service</a>
         </div>
