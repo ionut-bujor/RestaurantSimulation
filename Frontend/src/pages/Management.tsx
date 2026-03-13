@@ -34,7 +34,7 @@ const management: React.FC = () => {
 					<p className="font-bold text-darkGreen">N/A</p>
 
 					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95 invisible">
-						Spacing button because I couldn't figure out how to get the button at the bottom...
+						A
 					</button>
 
 					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95">
