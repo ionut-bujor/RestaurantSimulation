@@ -110,7 +110,7 @@ const Checkout: React.FC = () => {
 
                   <div className="mt-3">
                     <button
-                      onClick={() => navigate("/login")}
+                      onClick={() => navigate("/portal")}
                       className="rounded-lg bg-primary px-4 py-2 text-sm font-bold uppercase tracking-widest text-white hover:bg-accent transition-all"
                     >
                       Log in
