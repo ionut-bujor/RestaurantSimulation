@@ -10,8 +10,7 @@ import KitchenDashboard from './pages/KitchenDashboard'
 import StripeSuccess from './pages/StripeSuccess'
 import StripeCancel from './pages/StripeCancel'
 import { useAuth } from './context/AuthContext'
-import StripeSuccess from './pages/StripeSuccess'
-import StripeCancel from './pages/StripeCancel'
+
 
 const App: React.FC = () => {
   const { isWaiter, isKitchen } = useAuth();
