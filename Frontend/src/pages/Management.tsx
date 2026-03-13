@@ -25,11 +25,16 @@ const management: React.FC = () => {
 					</button>
 				</div>
 
-				<div id="memberPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
-					<button className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-grey transition-all shadow-xl shadow-primary/20 active:scale-95">
-						Jane Smith
-					</button>
+				<div id="infoPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[440px] min-w-[275px]">
+					<p className="font-bold text-primary">Name:</p>
+					<p className="font-bold text-darkGreen">N/A</p>
+					<p className="font-bold text-primary">Email:</p>
+					<p className="font-bold text-darkGreen">N/A</p>
+					<p className="font-bold text-primary">Role:</p>
+					<p className="font-bold text-darkGreen">N/A</p>
+				</div>
 
+				<div id="memberPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[440px] max-h-[440px] min-w-[275px] overflow-y-auto">
 					<button className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-grey transition-all shadow-xl shadow-primary/20 active:scale-95">
 						Jane Smith
 					</button>
