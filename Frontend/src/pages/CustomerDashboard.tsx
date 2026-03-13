@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Footer from "../components/Footer";
-import { CustomerOrderDTO } from '../types';
-import { ItemDTOHelper } from '../types';
+import { CustomerOrderDTO, ItemDTOHelper, MenuItem } from '../types';
 import CustomerDashboardHeader from "../components/CustomerDashboardHeader";
 import { Tab } from '../types';
 
@@ -12,7 +11,6 @@ const CustomerDashboard: React.FC = () => {
   const [payingTable, setPayingTable] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("current");
 
-  useEffect(() => {
     fetch("http://localhost:8080/dashboard", {
       credentials: "include",
     })
@@ -28,7 +26,104 @@ const CustomerDashboard: React.FC = () => {
         setError("Could not load dashboard. Please try again later.");
       })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchDashboard();
   }, []);
+
+  const handleAddItem = async (orderId: number, menuItemId: number) => {
+    try {
+      const res = await fetch(`http://localhost:8080/api/v1/orders/${orderId}/items`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: menuItemId, quantity: 1 }),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Failed to add item: ${res.status}`);
+      }
+
+      const updatedOrder: CustomerOrderDTO = await res.json();
+      setOrders(prev =>
+        prev.map(order => (order.id === updatedOrder.id ? updatedOrder : order)),
+      );
+    } catch (err) {
+      console.error("Add item error:", err);
+      setError("Could not add item. The kitchen may already be preparing your order.");
+    }
+  };
+
+  const handleDecreaseItem = async (orderId: number, menuItemId: number) => {
+    try {
+      const res = await fetch(`http://localhost:8080/api/v1/orders/${orderId}/items`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: menuItemId, quantity: -1 }),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Failed to decrease item: ${res.status}`);
+      }
+
+      const updatedOrder: CustomerOrderDTO = await res.json();
+      setOrders(prev =>
+        prev.map(order => (order.id === updatedOrder.id ? updatedOrder : order)),
+      );
+    } catch (err) {
+      console.error("Decrease item error:", err);
+      setError("Could not change item. The kitchen may already be preparing your order.");
+    }
+  };
+
+  const handleRemoveItem = async (orderId: number, menuItemId: number) => {
+    try {
+      const res = await fetch(
+        `http://localhost:8080/api/v1/orders/${orderId}/items/${menuItemId}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Failed to remove item: ${res.status}`);
+      }
+
+      const updatedOrder: CustomerOrderDTO = await res.json();
+      setOrders(prev =>
+        prev.map(order => (order.id === updatedOrder.id ? updatedOrder : order)),
+      );
+    } catch (err) {
+      console.error("Remove item error:", err);
+      setError("Could not remove item. The kitchen may already be preparing your order.");
+    }
+  };
+
+  const openAddItemDialog = async (orderId: number) => {
+    try {
+      setError(null);
+      const items = await menuService.fetchMenuItems();
+      setMenuItems(items);
+      setTargetOrderId(orderId);
+      setIsAddItemOpen(true);
+    } catch (err) {
+      console.error("Failed to load menu items", err);
+      setError("Could not load menu to add items.");
+    }
+  };
+
+  const handleAddNewMenuItemToOrder = async (menuItemId: number) => {
+    if (targetOrderId == null) return;
+    await handleAddItem(targetOrderId, menuItemId);
+    setIsAddItemOpen(false);
+    setTargetOrderId(null);
+  };
 
   const handlePayOrder = async (tableOrders: CustomerOrderDTO[], tableNumber: string) => {
   setPayingTable(Number(tableNumber));
@@ -238,6 +333,48 @@ const CustomerDashboard: React.FC = () => {
       </main>
 
       <Footer />
+
+      {/* Add item modal */}
+      {isAddItemOpen && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between px-6 py-4 border-b">
+              <h3 className="text-xl font-semibold text-slate-800">Add Item to Order</h3>
+              <button
+                onClick={() => {
+                  setIsAddItemOpen(false);
+                  setTargetOrderId(null);
+                }}
+                className="text-slate-500 hover:text-slate-800 text-2xl leading-none"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-3">
+              {menuItems.map((menuItem) => (
+                <button
+                  key={menuItem.id}
+                  onClick={() => handleAddNewMenuItemToOrder(Number(menuItem.id))}
+                  className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-slate-200 hover:border-primary hover:bg-primary/5 transition text-left"
+                >
+                  <div>
+                    <p className="font-semibold text-slate-800">{menuItem.name}</p>
+                    <p className="text-sm text-slate-500">{menuItem.description}</p>
+                  </div>
+                  <div className="font-semibold text-primary">
+                    £{menuItem.price.toFixed(2)}
+                  </div>
+                </button>
+              ))}
+
+              {menuItems.length === 0 && (
+                <p className="text-slate-500 text-sm">No menu items available.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import teamproject.backend.model.CustomerOrder;
+import teamproject.backend.model.MenuItem;
 import teamproject.backend.model.OrderItem;
 import teamproject.backend.model.OrderStatus;
 import teamproject.backend.repository.CustomerOrderRepository;
@@ -161,7 +162,7 @@ public class StripeService {
   public void populateBuilderObject(Builder builder, CustomerOrder order) {
     for (OrderItem item : order.getItems()) {
       validateOrderItems(item);
-      long price = convertPriceIntoFormat(item.getLinePrice());
+      long price = convertPriceIntoFormat(item.getMenuItem().getPrice());
       assignValuesToCheckoutObject(builder, price, item);
     }
   }

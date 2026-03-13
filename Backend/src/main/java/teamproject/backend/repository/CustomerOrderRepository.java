@@ -3,6 +3,7 @@ package teamproject.backend.repository;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import teamproject.backend.model.CustomerOrder;
+import teamproject.backend.model.OrderStatus;
 
 /**
  * This is the repository that stores each customer order.
@@ -12,4 +13,5 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
 
   List<CustomerOrder> findByTableNumber(int tableNumber);
 
+  List<CustomerOrder> findByTableNumberAndStatus(int tableNumber, OrderStatus status);
 }
