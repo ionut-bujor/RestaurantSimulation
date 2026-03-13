@@ -226,9 +226,41 @@ public class OrderService {
           HttpStatus.NOT_FOUND,
           "The MenuItem with this id: " + menuItemid + " cannot be found"));
   }
- public ResponseEntity<CustomerOrderDTO> cancelOrder(Long orderId ) {
-    CustomerOrder cancelledOrder =
-        orderRepository.delete(orderRepository.findById(orderId));
-    return ResponseEntity.ok(orderMapper.orderToDto(cancelledOrder));
+
+  /**
+   * Cancels a customer's order by deleting it from the repository.
+   * Only orders with status PLACED can be cancelled, and only by their owner.
+   * The deleted order is returned as a DTO for confirmation purposes.
+   *
+   * @param orderId the ID of the order to cancel.
+   * @param session the current HTTP session used to identify the logged-in user.
+   * @return the cancelled order as a DTO.
+   */
+  @Transactional
+  public CustomerOrderDTO cancelOrder(Long orderId, HttpSession session) {
+    if (session == null) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not logged in");
+    }
+
+    Long userId = (Long) session.getAttribute("USER_ID");
+
+    if (userId == null) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User ID not found");
+    }
+
+    CustomerOrder order = getValidCustomerOrder(orderId);
+
+    if (!order.getUser().getId().equals(userId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+          "You can only cancel your own orders");
+    }
+
+    if (order.getStatus() != OrderStatus.PLACED) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT,
+          "Food is already being prepared. You cannot cancel this order now.");
+    }
+
+    orderRepository.delete(order);
+    return orderMapper.orderToDto(order);
   }
 }

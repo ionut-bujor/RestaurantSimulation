@@ -111,10 +111,20 @@ public class OrderController {
     return ResponseEntity.ok(updatedOrder);
   }
 
+  /**
+   * Handles DELETE request to cancel an order by its ID.
+   * Only the owner of the order can cancel it, and only if its status is PLACED.
+   * If the order is already being prepared, a 409 CONFLICT is returned.
+   *
+   * @param orderId the ID of the order to cancel.
+   * @param request the HTTP request used to retrieve the current session.
+   * @return HTTP 200 with the cancelled order as a DTO if successful.
+   */
 
-@DeleteMapping("/{orderid}")
-  public ResponseEntity<CustomerOrderDTO> cancelOrder(@PathVariable long orderId,
-    HttpServletRequest request) {
-   return orderService.cancelOrder(orderId);
-}
+  @DeleteMapping("/{orderId}")
+  public ResponseEntity<CustomerOrderDTO> cancelOrder(@PathVariable Long orderId,
+      HttpServletRequest request) {
+    HttpSession session = request.getSession(false);
+    return ResponseEntity.ok(orderService.cancelOrder(orderId, session));
+  }
 }
