@@ -1,9 +1,12 @@
 package teamproject.backend.service;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -189,12 +192,15 @@ public class OrderService {
           "Food is already being prepared. You cannot change this order now.");
     }
 
-    // Remove all entries for this menu item from the order
     order.getItems().removeIf(oi -> oi.getMenuItem().getId().equals(menuItemid));
+
+    if (order.getItems().isEmpty()) {
+      orderRepository.delete(order);
+      throw new ResponseStatusException(HttpStatus.NO_CONTENT, "Order is now empty and has been removed");
+    }
 
     return orderMapper.orderToDto(order);
   }
-
   /**
    * This handles the validation logic for Customer Orders.
    *
@@ -219,5 +225,10 @@ public class OrderService {
         new ResponseStatusException(
           HttpStatus.NOT_FOUND,
           "The MenuItem with this id: " + menuItemid + " cannot be found"));
+  }
+ public ResponseEntity<CustomerOrderDTO> cancelOrder(Long orderId ) {
+    CustomerOrder cancelledOrder =
+        orderRepository.delete(orderRepository.findById(orderId));
+    return ResponseEntity.ok(orderMapper.orderToDto(cancelledOrder));
   }
 }

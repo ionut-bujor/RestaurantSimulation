@@ -112,4 +112,9 @@ public class OrderController {
   }
 
 
+@DeleteMapping("/{orderid}")
+  public ResponseEntity<CustomerOrderDTO> cancelOrder(@PathVariable long orderId,
+    HttpServletRequest request) {
+   return orderService.cancelOrder(orderId);
+}
 }
