@@ -9,11 +9,12 @@ import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import StripeSuccess from './pages/StripeSuccess'
 import StripeCancel from './pages/StripeCancel'
+import Management from './pages/Management'
+
 import { useAuth } from './context/AuthContext'
 
-
 const App: React.FC = () => {
-  const { isWaiter, isKitchen } = useAuth();
+  const { isWaiter, isKitchen, isManager } = useAuth();
 
   return (
     <Router>
@@ -32,6 +33,8 @@ const App: React.FC = () => {
               <KitchenDashboard />
             ) : isWaiter() ? (
               <WaiterDashboard />
+            ) : isManager() ? (
+              <Management />
             ) : (
               <CustomerDashboard />
             )
@@ -39,7 +42,7 @@ const App: React.FC = () => {
         />
         <Route path='/kitchen-dashboard' element={<KitchenDashboard />} />
         <Route path='/waiter-dashboard' element={<WaiterDashboard />} />
-
+        <Route path='/management' element={<Management />} />
       </Routes>
     </Router>
   );
