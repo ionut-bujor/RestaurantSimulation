@@ -12,6 +12,12 @@ interface user {
 const management: React.FC = () => {
 	const [users, setUsers] = useState([]);
 	const [selectedUser, setSelectedUser] = useState<user>();
+	
+	const [email, setEmail] = useState("");
+	const [firstName, setFirstName] = useState("");
+	const [lastName, setLastName] = useState("");
+	const [password, setPassword] = useState("");
+	const [role, setRole] = useState("");
 
 	(async () => {
 		try {
@@ -62,25 +68,57 @@ const management: React.FC = () => {
 			<div className="flex items-center justify-center min-h-screen gap-x-5">
 				<div id="addPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
 					<input type="text" placeholder="Email" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-
+						value={email}
+						onChange={(element) => setEmail(element.target.value)}
 					/>
 					<input type="text" placeholder="First name" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-
+						value={firstName}
+						onChange={(element) => setFirstName(element.target.value)}
 					/>
 					<input type="text" placeholder="Surname" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-
+						value={lastName}
+						onChange={(element) => setLastName(element.target.value)}
 					/>
 					<input type="password" placeholder="Password" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-
+						value={password}
+						onChange={(element) => setPassword(element.target.value)}
 					/>
 
-					<select className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
+					<select className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
+						value="CUSTOMER"
+						onChange={(element) => setRole(element.target.options[element.target.selectedIndex].value)}
+					>
 						<option value="CUSTOMER">Customer</option>
 						<option value="WAITER">Waiter</option>
 						<option value="KITCHEN">Kitchen</option>
 					</select>
 
-					<button className="w-full bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95">
+					<button className="w-full bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+						onClick={async () => {
+							try {
+								const request: Request = new Request("http://localhost:8080/api/v1/users/adminAddUser", {
+									method: "POST",
+									headers: {
+										"Content-Type": "application/x-www-form-urlencoded",
+									},
+									credentials: "include",
+									body: new URLSearchParams({
+										firstName,
+										lastName,
+										email,
+										password,
+										role
+									})
+								})
+
+								const response = await fetch(request);
+								if (response.ok) {
+									console.log("success");
+								}
+							} catch (err) {
+								console.log(err);
+							}}
+						}>
 						Add User
 					</button>
 				</div>
