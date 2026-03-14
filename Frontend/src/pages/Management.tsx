@@ -17,7 +17,7 @@ const management: React.FC = () => {
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
 	const [password, setPassword] = useState("");
-	const [role, setRole] = useState("");
+	const [role, setRole] = useState("CUSTOMER");
 
 	const [addError, setAddError] = useState("");
 	const [removeError, setRemoveError] = useState("");
@@ -89,7 +89,7 @@ const management: React.FC = () => {
 					/>
 
 					<select className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-						value="CUSTOMER"
+						value={role}
 						onChange={(element) => setRole(element.target.options[element.target.selectedIndex].value)}
 					>
 						<option value="CUSTOMER">Customer</option>
