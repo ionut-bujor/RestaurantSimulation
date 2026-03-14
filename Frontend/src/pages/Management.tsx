@@ -19,6 +19,9 @@ const management: React.FC = () => {
 	const [password, setPassword] = useState("");
 	const [role, setRole] = useState("");
 
+	const [addError, setAddError] = useState("");
+	const [removeError, setRemoveError] = useState("");
+
 	(async () => {
 		try {
 			const request: Request = new Request("http://localhost:8080/api/v1/users/getAllUsers", {
@@ -42,6 +45,7 @@ const management: React.FC = () => {
 		return users.map((user: user) => (
 			<button key={user.id} className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95"
 				onClick={() => {
+					setRemoveError("");
 					setSelectedUser(user);
 
 					let selectedName = document.getElementById("selectedName");
@@ -93,8 +97,17 @@ const management: React.FC = () => {
 						<option value="KITCHEN">Kitchen</option>
 					</select>
 
+					{addError && <p className="text-red-500">{addError}</p>}
+
 					<button className="w-full bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
 						onClick={async () => {
+							setAddError("");
+
+							if (!firstName || !lastName || !email || !password || !role) {
+								setAddError("Missing Information");
+								return;
+							}
+
 							try {
 								const request: Request = new Request("http://localhost:8080/api/v1/users/adminAddUser", {
 									method: "POST",
@@ -116,7 +129,7 @@ const management: React.FC = () => {
 									console.log("success");
 								}
 							} catch (err) {
-								console.log(err);
+								setAddError("Server Error");
 							}}
 						}>
 						Add User
@@ -130,11 +143,16 @@ const management: React.FC = () => {
 					<p id="selectedEmail" className="font-bold text-darkGreen">N/A</p>
 					<p className="font-bold text-primary">Role:</p>
 					<p id="selectedRole" className="font-bold text-darkGreen">N/A</p>
+					
+					{removeError && <p className="text-red-500">{removeError}</p>}
 
 					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95" 
 						onClick={async () => {
+							setRemoveError("");
+
 							let email = selectedUser?.email;
 							if (!email) {
+								setRemoveError("No User Selected");
 								return;
 							}
 
@@ -155,7 +173,7 @@ const management: React.FC = () => {
 									console.log("success");
 								}
 							} catch (err) {
-								console.log(err);
+								setRemoveError("ServerError");
 							}}
 						}>
 						Delete User
