@@ -1,25 +1,49 @@
 import React, { useState } from "react";
 import ButtonlessHeader from "../components/ButtonlessHeader";
 
+interface user {
+	id: number,
+	email: string,
+	role: string,
+	firstName: string,
+	lastName: string
+}
+
 const management: React.FC = () => {
+	const [users, setUsers] = useState([]);
+	const [selectedUser, setSelectedUser] = useState<user>();
 
 	(async () => {
 		try {
 			const request: Request = new Request("http://localhost:8080/api/v1/users/getAllUsers", {
-				method: "POST",
+				method: "GET",
 				headers: {
-					"Content-Type": "application/x-www-form-urlencoded",
+					"Content-Type": "application/json",
 				},
 				credentials: "include",
-				body: new URLSearchParams()
 			})
 
 			const response = await fetch(request);
-			console.log(response)
+			if (response.ok) {
+				setUsers(await response.json());
+			}
 		} catch (err) {
-
+			console.log(err);
 		}
 	})()
+
+	const listUsers = () => {
+		return users.map((user: user) => (
+			<button key={user.id} className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95"
+				onClick={() => {
+					setSelectedUser(user);
+
+				}}>
+				{user.firstName + " " + user.lastName}
+			</button>
+		))
+	}
+
 
 	return (
 		<main>
@@ -52,11 +76,11 @@ const management: React.FC = () => {
 
 				<div id="infoPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[440px] min-w-[275px]">
 					<p className="font-bold text-primary">Name:</p>
-					<p className="font-bold text-darkGreen">N/A</p>
+					<p id="selectedName" className="font-bold text-darkGreen">N/A</p>
 					<p className="font-bold text-primary">Email:</p>
-					<p className="font-bold text-darkGreen">N/A</p>
+					<p id="selectedEmail" className="font-bold text-darkGreen">N/A</p>
 					<p className="font-bold text-primary">Role:</p>
-					<p className="font-bold text-darkGreen">N/A</p>
+					<p id="selectedRole" className="font-bold text-darkGreen">N/A</p>
 
 					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95 invisible">
 						A
@@ -69,9 +93,7 @@ const management: React.FC = () => {
 				</div>
 
 				<div id="memberPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[440px] max-h-[440px] min-w-[275px] overflow-y-auto">
-					<button className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95">
-						Jane Smith
-					</button>
+					{listUsers()}
 				</div>
 			</div>
 		</main>	
