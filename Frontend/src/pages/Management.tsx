@@ -38,6 +38,17 @@ const management: React.FC = () => {
 				onClick={() => {
 					setSelectedUser(user);
 
+					let selectedName = document.getElementById("selectedName");
+					let selectedEmail = document.getElementById("selectedEmail");
+					let selectedRole = document.getElementById("selectedRole");
+
+					if (!selectedName || !selectedRole || !selectedEmail) {
+						return;
+					}
+
+					selectedName.innerHTML = user.firstName + " " + user.lastName;
+					selectedEmail.innerHTML = user.email;
+					selectedRole.innerHTML = user.role;
 				}}>
 				{user.firstName + " " + user.lastName}
 			</button>
