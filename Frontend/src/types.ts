@@ -64,6 +64,10 @@ export interface CustomerOrderDTO {
   paid: boolean;
 }
 
+export interface UpdateOrderItemRequest {
+  quantityDelta: number;
+}
+
 // ── Authentication Types ──────────────────────────────────────────────
 export type Role = 'CUSTOMER' | 'WAITER' | 'KITCHEN' | 'MANAGER';
 
@@ -75,3 +79,7 @@ export interface User {
   lastName: string;
 
 }
+
+// Used in customer dashboard to separate orders into tabs
+export type Tab = "current" | "past";
+
