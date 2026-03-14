@@ -2,11 +2,13 @@ import {
   createOrder,
   addItemToOrder,
   getOrdersByTable,
+  cancelOrder,
   confirmOrder,
+  updateOrderItem,
+  deliverOrder,
   getAllOrders,
   markOrderReady,
 } from "../api/orderapi";
-
 import { CartItem, CustomerOrderDTO } from "../types";
 
 export async function placeOrder(params: {
@@ -54,10 +56,48 @@ export async function fetchOrdersByTable(
   return getOrdersByTable(tableNumber);
 }
 
-export async function confirmTableOrder(
-  orderId: number
-): Promise<CustomerOrderDTO> {
+export async function cancelTableOrder(orderId: number): Promise<CustomerOrderDTO | null> {
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    throw new Error("Order id must be a positive integer.");
+  }
+
+  return cancelOrder(orderId);
+}
+
+export async function confirmTableOrder(orderId: number): Promise<CustomerOrderDTO> {
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    throw new Error("Order id must be a positive integer.");
+  }
+
   return confirmOrder(orderId);
+}
+
+export async function deliverTableOrder(orderId: number): Promise<CustomerOrderDTO> {
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    throw new Error("Order id must be a positive integer.");
+  }
+
+  return deliverOrder(orderId);
+}
+
+export async function updateTableOrderItem(
+  orderId: number,
+  menuItemId: number,
+  quantityDelta: number,
+): Promise<CustomerOrderDTO> {
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    throw new Error("Order id must be a positive integer.");
+  }
+
+  if (!Number.isInteger(menuItemId) || menuItemId <= 0) {
+    throw new Error("Menu item id must be a positive integer.");
+  }
+
+  if (!Number.isInteger(quantityDelta) || quantityDelta === 0) {
+    throw new Error("Quantity delta must be a non-zero integer.");
+  }
+
+  return updateOrderItem(orderId, menuItemId, { quantityDelta });
 }
 
 export async function fetchKitchenOrders(): Promise<CustomerOrderDTO[]> {
@@ -65,8 +105,12 @@ export async function fetchKitchenOrders(): Promise<CustomerOrderDTO[]> {
   return orders.filter((order) => order.status === "PREPARING");
 }
 
-export async function readyKitchenOrder(
-  orderId: number
-): Promise<CustomerOrderDTO> {
+export async function readyKitchenOrder(orderId: number): Promise<CustomerOrderDTO> {
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    throw new Error("Order id must be a positive integer.");
+  }
+
   return markOrderReady(orderId);
 }
+
+
