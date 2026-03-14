@@ -123,17 +123,13 @@ const management: React.FC = () => {
 					</button>
 				</div>
 
-				<div id="infoPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[530px] min-w-[275px]">
+				<div id="infoPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[300px] min-w-[275px]">
 					<p className="font-bold text-primary">Name:</p>
 					<p id="selectedName" className="font-bold text-darkGreen">N/A</p>
 					<p className="font-bold text-primary">Email:</p>
 					<p id="selectedEmail" className="font-bold text-darkGreen">N/A</p>
 					<p className="font-bold text-primary">Role:</p>
 					<p id="selectedRole" className="font-bold text-darkGreen">N/A</p>
-
-					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95 invisible">
-						A
-					</button>
 
 					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95" 
 						onClick={async () => {
