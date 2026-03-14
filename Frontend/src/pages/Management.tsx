@@ -123,7 +123,7 @@ const management: React.FC = () => {
 					</button>
 				</div>
 
-				<div id="infoPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[440px] min-w-[275px]">
+				<div id="infoPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[530px] min-w-[275px]">
 					<p className="font-bold text-primary">Name:</p>
 					<p id="selectedName" className="font-bold text-darkGreen">N/A</p>
 					<p className="font-bold text-primary">Email:</p>
@@ -167,7 +167,7 @@ const management: React.FC = () => {
 
 				</div>
 
-				<div id="memberPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[440px] max-h-[440px] min-w-[275px] overflow-y-auto">
+				<div id="memberPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[530px] max-h-[530px] min-w-[275px] overflow-y-auto">
 					{listUsers()}
 				</div>
 			</div>
