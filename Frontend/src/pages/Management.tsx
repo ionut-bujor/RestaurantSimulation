@@ -97,7 +97,33 @@ const management: React.FC = () => {
 						A
 					</button>
 
-					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95">
+					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95" 
+						onClick={async () => {
+							let email = selectedUser?.email;
+							if (!email) {
+								return;
+							}
+
+							try {
+								const request: Request = new Request("http://localhost:8080/api/v1/users/adminRemoveUser", {
+									method: "POST",
+									headers: {
+										"Content-Type": "application/x-www-form-urlencoded",
+									},
+									credentials: "include",
+									body: new URLSearchParams({
+										email
+									})
+								})
+
+								const response = await fetch(request);
+								if (response.ok) {
+									console.log("success");
+								}
+							} catch (err) {
+								console.log(err);
+							}}
+						}>
 						Delete User
 					</button>
 
