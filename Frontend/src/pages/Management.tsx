@@ -71,6 +71,7 @@ const management: React.FC = () => {
 			<ButtonlessHeader />
 			<div className="flex items-center justify-center min-h-screen gap-x-5">
 				<div id="addPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
+					<h2 className="text-primary font-bold text-lg tracking-wide text-center">Create New User</h2>
 					<input type="text" placeholder="Email" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
 						value={email}
 						onChange={(element) => setEmail(element.target.value)}
@@ -99,7 +100,7 @@ const management: React.FC = () => {
 
 					{addError && <p className="text-red-500">{addError}</p>}
 
-					<button className="w-full bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+					<button className="w-full flex items-center justify-center gap-2 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
 						onClick={async () => {
 							setAddError("");
 
@@ -133,10 +134,12 @@ const management: React.FC = () => {
 							}}
 						}>
 						Add User
+						<span className="material-symbols-outlined text-xl leading-none">group_add</span>
 					</button>
 				</div>
 
 				<div id="infoPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[300px] min-w-[275px]">
+					<h2 className="text-primary font-bold text-lg tracking-wide text-center">Selected User</h2>					
 					<p className="font-bold text-primary">Name:</p>
 					<p id="selectedName" className="font-bold text-darkGreen">N/A</p>
 					<p className="font-bold text-primary">Email:</p>
@@ -146,7 +149,7 @@ const management: React.FC = () => {
 					
 					{removeError && <p className="text-red-500">{removeError}</p>}
 
-					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95" 
+					<button className="w-full flex items-center justify-center gap-2 bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95"
 						onClick={async () => {
 							setRemoveError("");
 
@@ -177,11 +180,13 @@ const management: React.FC = () => {
 							}}
 						}>
 						Delete User
+						<span className="material-symbols-outlined text-xl leading-none">group_remove</span>
 					</button>
 
 				</div>
 
 				<div id="memberPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[530px] max-h-[530px] min-w-[275px] overflow-y-auto">
+					<h2 className="text-primary font-bold text-lg tracking-wide sticky top-0 bg-white pb-2 text-center">All Users</h2>
 					{listUsers()}
 				</div>
 			</div>
