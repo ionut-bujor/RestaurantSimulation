@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import ButtonlessHeader from "../components/ButtonlessHeader";
+import ManagementHeader from "../components/ManagementHeader";
 
 interface user {
 	id: number,
@@ -68,7 +68,7 @@ const management: React.FC = () => {
 
 	return (
 		<main>
-			<ButtonlessHeader />
+			<ManagementHeader />
 			<div className="flex items-center justify-center min-h-screen gap-x-5">
 				<div id="addPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
 					<h2 className="text-primary font-bold text-lg tracking-wide text-center">Create New User</h2>
