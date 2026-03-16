@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import ButtonlessHeader from "../components/ButtonlessHeader";
+import ManagementHeader from "../components/ManagementHeader";
+import RoleBadge from "../components/RoleBadge";
 
 interface user {
 	id: number,
@@ -43,7 +44,9 @@ const management: React.FC = () => {
 
 	const listUsers = () => {
 		return users.map((user: user) => (
-			<button key={user.id} className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95"
+			<button
+				key={user.id}
+				className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95"
 				onClick={() => {
 					setRemoveError("");
 					setSelectedUser(user);
@@ -52,54 +55,90 @@ const management: React.FC = () => {
 					let selectedEmail = document.getElementById("selectedEmail");
 					let selectedRole = document.getElementById("selectedRole");
 
-					if (!selectedName || !selectedRole || !selectedEmail) {
-						return;
-					}
+					if (!selectedName || !selectedRole || !selectedEmail) return;
 
 					selectedName.innerHTML = user.firstName + " " + user.lastName;
 					selectedEmail.innerHTML = user.email;
 					selectedRole.innerHTML = user.role;
-				}}>
-				{user.firstName + " " + user.lastName}
+				}}
+			>
+				<div className="flex flex-col items-center gap-y-2">
+					<span>{user.firstName + " " + user.lastName}</span>
+					<RoleBadge role={user.role}/>
+				</div>
 			</button>
 		))
 	}
 
-
 	return (
 		<main>
-			<ButtonlessHeader />
-			<div className="flex items-center justify-center min-h-screen gap-x-5">
-				<div id="addPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
-					<input type="text" placeholder="Email" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-						value={email}
-						onChange={(element) => setEmail(element.target.value)}
-					/>
-					<input type="text" placeholder="First name" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-						value={firstName}
-						onChange={(element) => setFirstName(element.target.value)}
-					/>
-					<input type="text" placeholder="Surname" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-						value={lastName}
-						onChange={(element) => setLastName(element.target.value)}
-					/>
-					<input type="password" placeholder="Password" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-						value={password}
-						onChange={(element) => setPassword(element.target.value)}
-					/>
+			<ManagementHeader />
+			<div className="flex items-stretch justify-center gap-x-5 p-10 pt-28">
 
-					<select className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl"
-						value={role}
-						onChange={(element) => setRole(element.target.options[element.target.selectedIndex].value)}
-					>
-						<option value="CUSTOMER">Customer</option>
-						<option value="WAITER">Waiter</option>
-						<option value="KITCHEN">Kitchen</option>
-					</select>
+				<div id="addPanel" className="flex flex-col justify-between gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
+					<div className="flex flex-col gap-y-5">
+						<h2 className="text-primary font-bold text-lg tracking-wide text-center">Add New User</h2>
 
-					{addError && <p className="text-red-500">{addError}</p>}
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">Email</label>
+							<input
+								type="text"
+								placeholder="Email"
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={email}
+								onChange={(element) => setEmail(element.target.value)}
+							/>
+						</div>
 
-					<button className="w-full bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">First Name</label>
+							<input
+								type="text"
+								placeholder="First Name"
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={firstName}
+								onChange={(element) => setFirstName(element.target.value)}
+							/>
+						</div>
+
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">Surname</label>
+							<input
+								type="text"
+								placeholder="Surname"
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={lastName}
+								onChange={(element) => setLastName(element.target.value)}
+							/>
+						</div>
+
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">Password</label>
+							<input
+								type="password"
+								placeholder="Password"
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={password}
+								onChange={(element) => setPassword(element.target.value)}
+							/>
+						</div>
+
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">Role</label>
+							<select
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={role}
+								onChange={(element) => setRole(element.target.options[element.target.selectedIndex].value)}
+							>
+								<option value="CUSTOMER">Customer</option>
+								<option value="WAITER">Waiter</option>
+								<option value="KITCHEN">Kitchen</option>
+							</select>
+						</div>
+
+						{addError && <p className="text-red-500">{addError}</p>}
+					</div>
+					<button className="w-full flex items-center justify-center gap-2 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
 						onClick={async () => {
 							setAddError("");
 
@@ -133,20 +172,22 @@ const management: React.FC = () => {
 							}}
 						}>
 						Add User
+						<span className="material-symbols-outlined text-xl leading-none">person_add</span>
 					</button>
 				</div>
 
-				<div id="infoPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[300px] min-w-[275px]">
-					<p className="font-bold text-primary">Name:</p>
-					<p id="selectedName" className="font-bold text-darkGreen">N/A</p>
-					<p className="font-bold text-primary">Email:</p>
-					<p id="selectedEmail" className="font-bold text-darkGreen">N/A</p>
-					<p className="font-bold text-primary">Role:</p>
-					<p id="selectedRole" className="font-bold text-darkGreen">N/A</p>
-					
-					{removeError && <p className="text-red-500">{removeError}</p>}
-
-					<button className="w-full bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95" 
+				<div id="infoPanel" className="flex flex-col justify-between gap-y-8 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
+					<div className="flex flex-col gap-y-8">
+						<h2 className="text-primary font-bold text-lg tracking-wide text-center">Selected User</h2>
+						<p className="font-bold text-primary underline">Name:</p>
+						<p id="selectedName" className="font-bold text-darkGreen">N/A</p>
+						<p className="font-bold text-primary underline">Email:</p	>
+						<p id="selectedEmail" className="font-bold text-darkGreen">N/A</p>
+						<p className="font-bold text-primary underline">Role:</p>
+						<p id="selectedRole" className="font-bold text-darkGreen">N/A</p>
+						{removeError && <p className="text-red-500">{removeError}</p>}
+					</div>
+					<button className="w-full flex items-center justify-center gap-2 bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95"
 						onClick={async () => {
 							setRemoveError("");
 
@@ -177,13 +218,15 @@ const management: React.FC = () => {
 							}}
 						}>
 						Delete User
+						<span className="material-symbols-outlined text-xl leading-none">person_remove</span>
 					</button>
-
 				</div>
 
-				<div id="memberPanel" className="group flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl min-h-[530px] max-h-[530px] min-w-[275px] overflow-y-auto">
+				<div id="memberPanel" className="flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px] max-h-[calc(100vh-10rem)] overflow-y-auto">
+					<h2 className="text-primary font-bold text-lg tracking-wide text-center top-0 bg-white pb-2">All Users</h2>
 					{listUsers()}
 				</div>
+
 			</div>
 		</main>	
 	);
