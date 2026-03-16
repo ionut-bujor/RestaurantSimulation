@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import ButtonlessHeader from "../components/ButtonlessHeader";
 import ManagementHeader from "../components/ManagementHeader";
+import RoleBadge from "../components/RoleBadge";
 
 interface user {
 	id: number,
@@ -44,7 +44,9 @@ const management: React.FC = () => {
 
 	const listUsers = () => {
 		return users.map((user: user) => (
-			<button key={user.id} className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95"
+			<button
+				key={user.id}
+				className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95"
 				onClick={() => {
 					setRemoveError("");
 					setSelectedUser(user);
@@ -53,15 +55,17 @@ const management: React.FC = () => {
 					let selectedEmail = document.getElementById("selectedEmail");
 					let selectedRole = document.getElementById("selectedRole");
 
-					if (!selectedName || !selectedRole || !selectedEmail) {
-						return;
-					}
+					if (!selectedName || !selectedRole || !selectedEmail) return;
 
 					selectedName.innerHTML = user.firstName + " " + user.lastName;
 					selectedEmail.innerHTML = user.email;
 					selectedRole.innerHTML = user.role;
-				}}>
-				{user.firstName + " " + user.lastName}
+				}}
+			>
+				<div className="flex flex-col items-center gap-y-2">
+					<span>{user.firstName + " " + user.lastName}</span>
+					<RoleBadge role={user.role}/>
+				</div>
 			</button>
 		))
 	}
@@ -90,7 +94,7 @@ const management: React.FC = () => {
 							<label className="text-xs font-semibold text-primary tracking-wide">First Name</label>
 							<input
 								type="text"
-								placeholder="First name"
+								placeholder="First Name"
 								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
 								value={firstName}
 								onChange={(element) => setFirstName(element.target.value)}
