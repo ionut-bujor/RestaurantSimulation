@@ -1,55 +1,56 @@
 package teamproject.backend.controller;
 
+import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import teamproject.backend.dto.CustomerOrderDTO;
-import teamproject.backend.model.CustomerOrder;
-import teamproject.backend.model.OrderStatus;
 import teamproject.backend.model.Role;
-import teamproject.backend.repository.CustomerOrderRepository;
 import teamproject.backend.security.RequireRole;
-import teamproject.backend.service.OrderService;
+import teamproject.backend.service.KitchenDashboardService;
 
 /**
- * This class handles kitchen dashboard requests.
+ *This is the controller for the kitchen Dashboard.
  */
 @RestController
 @RequestMapping("/api/v1/kitchenDashboard")
 public class KitchenController {
 
-  private final CustomerOrderRepository customerOrderRepository;
-  private final OrderService orderService;
-
+  private final KitchenDashboardService kitchenService;
+ 
   /**
-   * This is the constructor for the controller.
+   * This constructs the controller for kitchen service.
    *
-   * @param customerOrderRepository This uses the customer order repository.
-   * @param orderService This uses the Order Service class.
+   * @param kitchenService This holds the business logic for kitchen controller.
    */
-  public KitchenController(CustomerOrderRepository customerOrderRepository,
-      OrderService orderService) {
-    this.customerOrderRepository = customerOrderRepository;
-    this.orderService = orderService;
+  public KitchenController(KitchenDashboardService kitchenService) {
+    this.kitchenService = kitchenService;
   }
 
   /**
-   * This changes the order status to ready.
+   * This changes the status of an order to ready.
    *
-   * @param id this is the given id.
-   * @return this returns the updated order in JSON.
+   * @param id The id of the order.
+   * @return The updated order DTO
    */
   @PostMapping("/readyOrder/{id}")
-  @RequireRole({Role.KITCHEN})
+  @RequireRole({Role.KITCHEN, Role.MANAGER})
   public ResponseEntity<CustomerOrderDTO> readyOrder(@PathVariable Long id) {
-    CustomerOrder order = customerOrderRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Order not found"));
+    CustomerOrderDTO updated = kitchenService.readyOrder(id);
+    return ResponseEntity.ok(updated);
+  }
 
-    order.setStatus(OrderStatus.READY);
-    customerOrderRepository.save(order);
-
-    return ResponseEntity.ok(orderService.getOrderById(id));
+  /**
+   * This gets all preparing orders.
+   */
+  @GetMapping("/table/{tableNumber}")
+  @RequireRole({Role.KITCHEN, Role.MANAGER}) 
+   public ResponseEntity<List<CustomerOrderDTO>> getPreparingOrders(
+           @PathVariable int tableNumber) {
+    List<CustomerOrderDTO> orders = kitchenService.getPreparingOrdersByTable(tableNumber);
+    return ResponseEntity.ok(orders);
   }
 }
