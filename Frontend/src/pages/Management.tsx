@@ -71,33 +71,67 @@ const management: React.FC = () => {
 			<ManagementHeader />
 			<div className="flex items-stretch justify-center gap-x-5 p-10 pt-28">
 
-				<div id="addPanel" className="flex flex-col justify-between gap-y-8 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
-					<div className="flex flex-col gap-y-8">
+				<div id="addPanel" className="flex flex-col justify-between gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
+					<div className="flex flex-col gap-y-5">
 						<h2 className="text-primary font-bold text-lg tracking-wide text-center">Add New User</h2>
-						<input type="text" placeholder="Email" className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
-							value={email}
-							onChange={(element) => setEmail(element.target.value)}
-						/>
-						<input type="text" placeholder="First name" className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
-							value={firstName}
-							onChange={(element) => setFirstName(element.target.value)}
-						/>
-						<input type="text" placeholder="Surname" className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
-							value={lastName}
-							onChange={(element) => setLastName(element.target.value)}
-						/>
-						<input type="password" placeholder="Password" className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
-							value={password}
-							onChange={(element) => setPassword(element.target.value)}
-						/>
-						<select className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
-							value={role}
-							onChange={(element) => setRole(element.target.options[element.target.selectedIndex].value)}
-						>
-							<option value="CUSTOMER">Customer</option>
-							<option value="WAITER">Waiter</option>
-							<option value="KITCHEN">Kitchen</option>
-						</select>
+
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">Email</label>
+							<input
+								type="text"
+								placeholder="Email"
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={email}
+								onChange={(element) => setEmail(element.target.value)}
+							/>
+						</div>
+
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">First Name</label>
+							<input
+								type="text"
+								placeholder="First name"
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={firstName}
+								onChange={(element) => setFirstName(element.target.value)}
+							/>
+						</div>
+
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">Surname</label>
+							<input
+								type="text"
+								placeholder="Surname"
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={lastName}
+								onChange={(element) => setLastName(element.target.value)}
+							/>
+						</div>
+
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">Password</label>
+							<input
+								type="password"
+								placeholder="Password"
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={password}
+								onChange={(element) => setPassword(element.target.value)}
+							/>
+						</div>
+
+						<div className="flex flex-col gap-y-1">
+							<label className="text-xs font-semibold text-primary tracking-wide">Role</label>
+							<select
+								className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+								value={role}
+								onChange={(element) => setRole(element.target.options[element.target.selectedIndex].value)}
+							>
+								<option value="CUSTOMER">Customer</option>
+								<option value="WAITER">Waiter</option>
+								<option value="KITCHEN">Kitchen</option>
+							</select>
+						</div>
+
 						{addError && <p className="text-red-500">{addError}</p>}
 					</div>
 					<button className="w-full flex items-center justify-center gap-2 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
@@ -141,11 +175,11 @@ const management: React.FC = () => {
 				<div id="infoPanel" className="flex flex-col justify-between gap-y-8 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
 					<div className="flex flex-col gap-y-8">
 						<h2 className="text-primary font-bold text-lg tracking-wide text-center">Selected User</h2>
-						<p className="font-bold text-primary">Name:</p>
+						<p className="font-bold text-primary underline">Name:</p>
 						<p id="selectedName" className="font-bold text-darkGreen">N/A</p>
-						<p className="font-bold text-primary">Email:</p>
+						<p className="font-bold text-primary underline">Email:</p	>
 						<p id="selectedEmail" className="font-bold text-darkGreen">N/A</p>
-						<p className="font-bold text-primary">Role:</p>
+						<p className="font-bold text-primary underline">Role:</p>
 						<p id="selectedRole" className="font-bold text-darkGreen">N/A</p>
 						{removeError && <p className="text-red-500">{removeError}</p>}
 					</div>
