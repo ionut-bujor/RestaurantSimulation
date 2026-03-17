@@ -1,6 +1,8 @@
 package teamproject.backend.controller;
 
+import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,9 +37,20 @@ public class KitchenController {
    * @return The updated order DTO
    */
   @PostMapping("/readyOrder/{id}")
-  @RequireRole({Role.KITCHEN})
+  @RequireRole({Role.KITCHEN, Role.MANAGER})
   public ResponseEntity<CustomerOrderDTO> readyOrder(@PathVariable Long id) {
     CustomerOrderDTO updated = kitchenService.readyOrder(id);
     return ResponseEntity.ok(updated);
+  }
+
+  /**
+   * This gets all preparing orders.
+   */
+  @GetMapping("/table/{tableNumber}")
+  @RequireRole({Role.KITCHEN, Role.MANAGER}) 
+   public ResponseEntity<List<CustomerOrderDTO>> getPreparingOrders(
+           @PathVariable int tableNumber) {
+    List<CustomerOrderDTO> orders = kitchenService.getPreparingOrdersByTable(tableNumber);
+    return ResponseEntity.ok(orders);
   }
 }

@@ -1,5 +1,7 @@
 package teamproject.backend.service;
 
+import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,8 +44,28 @@ public class KitchenDashboardService {
         HttpStatus.NOT_FOUND,
         "The Order number: " + id + " cannot be found."
       ));
+    if (order.getStatus() != OrderStatus.PREPARING) {
+      throw new ResponseStatusException(
+        HttpStatus.CONFLICT,
+        "The Order number: " + id + "isn't being prepared."
+      );
+    }
     order.setStatus(OrderStatus.READY);
     CustomerOrder confirmedOrder = orderRepository.save(order);
     return orderMapper.orderToDto(confirmedOrder);
+  }
+
+  /**
+   * This method gets orders based on their table numbers and their status is preparing.
+   *
+   * @param tableNumber The table number.
+   * @return the list of orders.
+   */
+  @Transactional(readOnly = true)
+  public List<CustomerOrderDTO> getPreparingOrdersByTable(int tableNumber) {
+    return orderRepository.findByTableNumberAndStatus(tableNumber, OrderStatus.PREPARING)
+        .stream()
+        .map(orderMapper::orderToDto)
+        .collect(Collectors.toList());
   }
 }

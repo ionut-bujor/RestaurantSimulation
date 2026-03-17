@@ -1,14 +1,20 @@
-import React from 'react';
-import { useAuth } from '../context/AuthContext';
+import React from "react";
+import { useAuth } from "../context/AuthContext";
 
-const RoleBadge: React.FC = () => {
-  const { isCustomer, isWaiter, isKitchen, isManager, user } = useAuth();
+interface RoleBadgeProps {
+  role?: string;
+}
 
-  const role = isManager() ? 'Manager'
-    : isKitchen() ? 'Kitchen'
-    : isWaiter() ? 'Waiter'
-    : isCustomer() ? 'Customer'
-    : null;
+const RoleBadge: React.FC<RoleBadgeProps> = ({ role: providedRole }) => {
+  const { isCustomer, isWaiter, isKitchen, isManager } = useAuth();
+
+  const role =
+    providedRole ??
+    (isManager() ? "Manager"
+      : isKitchen() ? "Kitchen"
+      : isWaiter() ? "Waiter"
+      : isCustomer() ? "Customer"
+      : null);
 
   if (!role) return null;
 
