@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import ManagementHeader from '../components/ManagementHeader';
 
 const Management: React.FC = () => {
   const navigate = useNavigate();
@@ -15,7 +16,6 @@ const Management: React.FC = () => {
             </h2>
             <p className="text-slate-400 text-xs uppercase tracking-widest mt-1">Management Portal</p>
           </div>
-
           <div className="relative my-1">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-slate-200" />
@@ -28,21 +28,26 @@ const Management: React.FC = () => {
               </span>
             </div>
           </div>
-
-        <button
-			className="w-full flex flex-col items-center justify-center gap-1 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
-			onClick={() => navigate('/management/restaurant')}
-			>
-			Restaurant Management
-			<span className="material-symbols-outlined text-xl leading-none">restaurant</span>
-		</button>
-		<button
-			className="w-full flex flex-col items-center justify-center gap-1 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
-			onClick={() => navigate('/management/users')}
-			>
-			User Management
-			<span className="material-symbols-outlined text-xl leading-none">person</span>
-		</button>
+          <button
+            className="w-full flex flex-col items-center justify-center gap-1 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+            onClick={() => navigate('/management/restaurant')}
+          >
+            Restaurant Management
+            <span className="material-symbols-outlined text-xl leading-none">restaurant</span>
+          </button>
+          <button
+            className="w-full flex flex-col items-center justify-center gap-1 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+            onClick={() => navigate('/management/users')}
+          >
+            User Management
+            <span className="material-symbols-outlined text-xl leading-none">person</span>
+          </button>
+          <a
+            href="/"
+            className="text-center text-xs text-slate-400 uppercase tracking-widest hover:text-primary transition-colors"
+          >
+            ← Back to Menu
+          </a>
         </div>
       </div>
     </main>
