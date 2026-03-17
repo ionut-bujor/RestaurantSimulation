@@ -43,8 +43,8 @@ const App: React.FC = () => {
         <Route path='/kitchen-dashboard' element={<KitchenDashboard />} />
         <Route path='/waiter-dashboard' element={<WaiterDashboard />} />
         <Route path='/management' element={<Management />} />
-      </Routes >
-    </Router >
+      </Routes>
+    </Router>
   );
 };
 

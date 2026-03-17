@@ -471,25 +471,25 @@ const WaiterDashboard: React.FC = () => {
                   ))}
                 </div>
               )}
-            </div>
+            </>
           ) : (
-          <div className="grid md:grid-cols-3 gap-8 items-start">
-            <div className="md:col-span-1">
-              <CreateAlertForm onSubmit={handleCreateAlert} />
+            <div className="grid md:grid-cols-3 gap-8 items-start">
+              <div className="md:col-span-1">
+                <CreateAlertForm onSubmit={handleCreateAlert} />
+              </div>
+              <div className="md:col-span-2 space-y-4">
+                <h2 className="text-2xl font-bold text-slate-800 mb-6">Active & Recent Alerts</h2>
+                {alerts.length === 0 ? (
+                  <div className="rounded-2xl border border-slate-100 bg-slate-50 p-8 text-slate-600 font-medium">
+                    No alerts have been created yet.
+                  </div>
+                ) : (
+                  alerts.map((alert: Alert) => (
+                    <AlertCard key={alert.id} alert={alert} onResolve={handleResolveAlert} />
+                  ))
+                )}
+              </div>
             </div>
-            <div className="md:col-span-2 space-y-4">
-              <h2 className="text-2xl font-bold text-slate-800 mb-6">Active & Recent Alerts</h2>
-              {alerts.length === 0 ? (
-                <div className="rounded-2xl border border-slate-100 bg-slate-50 p-8 text-slate-600 font-medium">
-                  No alerts have been created yet.
-                </div>
-              ) : (
-                alerts.map((alert: Alert) => (
-                  <AlertCard key={alert.id} alert={alert} onResolve={handleResolveAlert} />
-                ))
-              )}
-            </div>
-          </div>
           )}
         </div>
       </main>
