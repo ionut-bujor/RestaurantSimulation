@@ -23,6 +23,10 @@ const management: React.FC = () => {
 	const [addError, setAddError] = useState("");
 	const [removeError, setRemoveError] = useState("");
 
+	// Issue #101: Margin calculator state
+	const [costPrice, setCostPrice] = useState("");
+	const [sellingPrice, setSellingPrice] = useState("");
+
 	(async () => {
 		try {
 			const request: Request = new Request("http://localhost:8080/api/v1/users/getAllUsers", {
