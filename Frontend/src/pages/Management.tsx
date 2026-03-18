@@ -27,6 +27,16 @@ const management: React.FC = () => {
 	const [costPrice, setCostPrice] = useState("");
 	const [sellingPrice, setSellingPrice] = useState("");
 
+	// Parsed numbers and validity check
+	const parsedCostPrice = Number(costPrice);
+	const parsedSellingPrice = Number(sellingPrice);
+	const hasValidPrices =
+		costPrice !== "" &&
+		sellingPrice !== "" &&
+		!Number.isNaN(parsedCostPrice) &&
+		!Number.isNaN(parsedSellingPrice) &&
+		parsedCostPrice > 0;
+
 	(async () => {
 		try {
 			const request: Request = new Request("http://localhost:8080/api/v1/users/getAllUsers", {
