@@ -37,6 +37,12 @@ const management: React.FC = () => {
 		!Number.isNaN(parsedSellingPrice) &&
 		parsedCostPrice > 0;
 
+	// New: calculate minimum selling price and current margin
+	const minimumSellingPrice = hasValidPrices ? parsedCostPrice * 1.6 : 0;
+	const actualMarginPercentage = hasValidPrices
+		? ((parsedSellingPrice - parsedCostPrice) / parsedCostPrice) * 100
+		: 0;
+
 	(async () => {
 		try {
 			const request: Request = new Request("http://localhost:8080/api/v1/users/getAllUsers", {
