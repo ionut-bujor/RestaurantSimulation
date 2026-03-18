@@ -1,8 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import CustomerDashboardHeader from "../components/CustomerDashboardHeader";
 import Footer from "../components/Footer";
 import TableNumberForm from "../components/TableNumberForm";
+import WaiterReadyToasts, {
+  ReadyNotification,
+} from "../components/ui/WaiterReadyToasts.tsx";
 import { useAuth } from "../context/AuthContext";
 import {
   fetchOrdersByTable,
@@ -12,8 +15,12 @@ import {
   updateTableOrderItem,
 } from "../services/orderservice";
 import { CustomerOrderDTO, ItemDTOHelper } from "../types";
+import { findNewlyReadyOrderIds } from "../lib/orderReadyTransitions";
 
 const DELIVERED_REMOVE_DELAY_MS = 4000;
+const TABLE_POLL_INTERVAL_MS = 5000;
+const READY_TOAST_TIMEOUT_MS = 7000;
+const MAX_READY_TOASTS = 5;
 
 const WaiterDashboard: React.FC = () => {
   const { isWaiter } = useAuth();
@@ -26,13 +33,151 @@ const WaiterDashboard: React.FC = () => {
   const [confirmingOrderId, setConfirmingOrderId] = useState<number | null>(null);
   const [deliveringOrderId, setDeliveringOrderId] = useState<number | null>(null);
   const [editingItemMap, setEditingItemMap] = useState<Record<string, boolean>>({});
+  const [readyNotifications, setReadyNotifications] = useState<ReadyNotification[]>([]);
   const deliveryTimersRef = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollingRequestInFlightRef = useRef(false);
+  const toastTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const previousOrderStatusRef = useRef<Record<number, string>>({});
+
+  const clearToastTimer = useCallback((notificationId: string) => {
+    const timer = toastTimersRef.current[notificationId];
+    if (!timer) {
+      return;
+    }
+
+    clearTimeout(timer);
+    delete toastTimersRef.current[notificationId];
+  }, []);
+
+  const dismissReadyNotification = useCallback(
+    (notificationId: string) => {
+      clearToastTimer(notificationId);
+      setReadyNotifications((prev) =>
+        prev.filter((notification) => notification.id !== notificationId)
+      );
+    },
+    [clearToastTimer]
+  );
+
+  const queueReadyNotification = useCallback(
+    (orderId: number, table: number) => {
+      const notification: ReadyNotification = {
+        id: `${orderId}-${Date.now()}`,
+        orderId,
+        tableNumber: table,
+        createdAt: Date.now(),
+      };
+
+      let wasAdded = false;
+
+      setReadyNotifications((prev) => {
+        const alreadyVisible = prev.some((item) => item.orderId === orderId);
+        if (alreadyVisible) {
+          return prev;
+        }
+
+        wasAdded = true;
+        const next = [...prev, notification];
+        if (next.length <= MAX_READY_TOASTS) {
+          return next;
+        }
+
+        const overflow = next.length - MAX_READY_TOASTS;
+        const removed = next.slice(0, overflow);
+        removed.forEach((item) => clearToastTimer(item.id));
+        return next.slice(overflow);
+      });
+
+      if (!wasAdded) {
+        return;
+      }
+
+      toastTimersRef.current[notification.id] = setTimeout(() => {
+        dismissReadyNotification(notification.id);
+      }, READY_TOAST_TIMEOUT_MS);
+    },
+    [clearToastTimer, dismissReadyNotification]
+  );
+
+  const syncOrderStatusSnapshot = useCallback(
+    (nextOrders: CustomerOrderDTO[], notifyOnReadyTransition: boolean, table: number) => {
+      const { nextStatuses, newlyReadyOrderIds } = findNewlyReadyOrderIds(
+        previousOrderStatusRef.current,
+        nextOrders
+      );
+
+      if (notifyOnReadyTransition) {
+        newlyReadyOrderIds.forEach((orderId) => {
+          queueReadyNotification(orderId, table);
+        });
+      }
+
+      previousOrderStatusRef.current = nextStatuses;
+    },
+    [queueReadyNotification]
+  );
+
+  const refreshTableOrders = useCallback(
+    async (table: number, notifyOnReadyTransition: boolean) => {
+      const data = await fetchOrdersByTable(table);
+      setOrders(data);
+      syncOrderStatusSnapshot(data, notifyOnReadyTransition, table);
+    },
+    [syncOrderStatusSnapshot]
+  );
 
   useEffect(() => {
     return () => {
       Object.values(deliveryTimersRef.current).forEach(clearTimeout);
+
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+      }
+
+      Object.keys(toastTimersRef.current).forEach((notificationId) => {
+        clearToastTimer(notificationId);
+      });
     };
-  }, []);
+  }, [clearToastTimer]);
+
+  useEffect(() => {
+    if (selectedTable === null) {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+      pollingRequestInFlightRef.current = false;
+      return;
+    }
+
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+    }
+
+    pollIntervalRef.current = setInterval(() => {
+      if (pollingRequestInFlightRef.current) {
+        return;
+      }
+
+      pollingRequestInFlightRef.current = true;
+
+      refreshTableOrders(selectedTable, true)
+        .catch(() => {
+          // Keep polling silent to avoid noisy alerts for transient network failures.
+        })
+        .finally(() => {
+          pollingRequestInFlightRef.current = false;
+        });
+    }, TABLE_POLL_INTERVAL_MS);
+
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+    };
+  }, [refreshTableOrders, selectedTable]);
 
   if (!isWaiter()) {
     return <Navigate to="/dashboard" replace />;
@@ -85,16 +230,18 @@ const WaiterDashboard: React.FC = () => {
     // Reset previous result before fetching a new table.
     setOrders([]);
     setSelectedTable(null);
+    setReadyNotifications([]);
+    previousOrderStatusRef.current = {};
     setLoading(true);
     setError(null);
 
     try {
-      const data = await fetchOrdersByTable(tn);
-      setOrders(data);
+      await refreshTableOrders(tn, false);
       setSelectedTable(tn);
     } catch {
       setOrders([]);
       setSelectedTable(tn);
+      previousOrderStatusRef.current = {};
       // Fallback while endpoint is pending: show empty table state instead of error.
       setError(null);
     } finally {
@@ -259,13 +406,28 @@ const WaiterDashboard: React.FC = () => {
     }
   };
 
+  const readyOrdersCount = orders.filter((order) => order.status === "READY").length;
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <CustomerDashboardHeader />
 
+      <WaiterReadyToasts
+        notifications={readyNotifications}
+        onDismiss={dismissReadyNotification}
+      />
+
       <main className="flex-grow pt-28 px-6">
         <div className="max-w-6xl mx-auto space-y-10">
-          <h1 className="text-4xl font-bold text-slate-800">Order Board</h1>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <h1 className="text-4xl font-bold text-slate-800">Order Board</h1>
+            {selectedTable !== null && readyOrdersCount > 0 && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                Ready for pickup: {readyOrdersCount}
+              </div>
+            )}
+          </div>
 
           <TableNumberForm
             value={tableNumber}
