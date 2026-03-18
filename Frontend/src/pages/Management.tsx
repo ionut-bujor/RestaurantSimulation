@@ -37,11 +37,14 @@ const management: React.FC = () => {
 		!Number.isNaN(parsedSellingPrice) &&
 		parsedCostPrice > 0;
 
-	// New: calculate minimum selling price and current margin
+	// Calculate minimum selling price and current margin
 	const minimumSellingPrice = hasValidPrices ? parsedCostPrice * 1.6 : 0;
 	const actualMarginPercentage = hasValidPrices
 		? ((parsedSellingPrice - parsedCostPrice) / parsedCostPrice) * 100
 		: 0;
+
+	// New: 60% margin status
+	const meetsSixtyPercentMargin = hasValidPrices && parsedSellingPrice >= minimumSellingPrice;
 
 	(async () => {
 		try {
@@ -240,6 +243,50 @@ const management: React.FC = () => {
 						Delete User
 						<span className="material-symbols-outlined text-xl leading-none">person_remove</span>
 					</button>
+				</div>
+
+				{/* Issue #101: Margin Panel */}
+				<div id="marginPanel" className="flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
+					<h2 className="text-primary font-bold text-lg tracking-wide text-center">60% Margin Checker</h2>
+
+					<div className="flex flex-col gap-y-1">
+						<label className="text-xs font-semibold text-primary tracking-wide">Cost Price (£)</label>
+						<input
+							type="number"
+							min="0"
+							step="0.01"
+							placeholder="e.g. 10.00"
+							className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+							value={costPrice}
+							onChange={(e) => setCostPrice(e.target.value)}
+						/>
+					</div>
+
+					<div className="flex flex-col gap-y-1">
+						<label className="text-xs font-semibold text-primary tracking-wide">Selling Price (£)</label>
+						<input
+							type="number"
+							min="0"
+							step="0.01"
+							placeholder="e.g. 16.00"
+							className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+							value={sellingPrice}
+							onChange={(e) => setSellingPrice(e.target.value)}
+						/>
+					</div>
+
+					<div className="bg-slate-50 rounded-xl p-4 flex flex-col gap-y-3 border border-slate-100">
+						<p className="text-sm font-semibold text-primary">Minimum Price for 60% Margin:</p>
+						<p className="text-lg font-bold text-darkGreen">{hasValidPrices ? `£${minimumSellingPrice.toFixed(2)}` : "Enter valid prices"}</p>
+
+						<p className="text-sm font-semibold text-primary">Current Margin:</p>
+						<p className="text-lg font-bold text-darkGreen">{hasValidPrices ? `${actualMarginPercentage.toFixed(2)}%` : "Enter valid prices"}</p>
+
+						<p className="text-sm font-semibold text-primary">Status:</p>
+						<p className={`text-lg font-bold ${hasValidPrices ? (meetsSixtyPercentMargin ? "text-green-600" : "text-red-500") : "text-slate-500"}`}>
+							{hasValidPrices ? (meetsSixtyPercentMargin ? "Meets 60% margin" : "Below 60% margin") : "Waiting for input"}
+						</p>
+					</div>
 				</div>
 
 				<div id="memberPanel" className="flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px] max-h-[calc(100vh-10rem)] overflow-y-auto">
