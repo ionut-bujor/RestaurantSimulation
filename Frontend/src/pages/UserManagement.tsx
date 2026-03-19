@@ -327,12 +327,11 @@ const UserManagement: React.FC = () => {
                                             return;
                                         }
                                         try {
-                                            const request: Request = new Request("http://localhost:8080/api/v1/users/adminUpdateUser", {
-                                                method: "POST",
-                                                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                                            const request: Request = new Request(`http://localhost:8080/api/v1/users/${selectedUser?.id}`, {
+                                                method: "PATCH",
+                                                headers: { "Content-Type": "application/json" },
                                                 credentials: "include",
-                                                body: new URLSearchParams({
-                                                    originalEmail: selectedUser?.email ?? "",
+                                                body: JSON.stringify({
                                                     firstName: editFirstName,
                                                     lastName: editLastName,
                                                     email: editEmail,
@@ -341,7 +340,17 @@ const UserManagement: React.FC = () => {
                                             });
                                             const response = await fetch(request);
                                             if (response.ok) {
-                                                setSelectedUser({ ...selectedUser!, firstName: editFirstName, lastName: editLastName, email: editEmail, role: editRole });
+                                                const updatedUser = {
+                                                    ...selectedUser!,
+                                                    firstName: editFirstName,
+                                                    lastName: editLastName,
+                                                    email: editEmail,
+                                                    role: editRole,
+                                                };
+                                                setSelectedUser(updatedUser);
+                                                setUsers(users.map(u =>
+                                                    u.id === selectedUser?.id ? updatedUser : u
+                                                ));
                                                 setIsEditing(false);
                                             } else {
                                                 setRemoveError("Update Failed");
@@ -386,7 +395,8 @@ const UserManagement: React.FC = () => {
                                     });
                                     const response = await fetch(request);
                                     if (response.ok) {
-                                        console.log("success");
+                                        setUsers(users.filter(u => u.email !== emailToRemove));
+                                        setSelectedUser(undefined);
                                     }
                                 } catch (err) {
                                     setRemoveError("Server Error");
