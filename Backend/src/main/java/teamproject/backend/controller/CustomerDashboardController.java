@@ -5,9 +5,13 @@ import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import teamproject.backend.dto.CustomerOrderDTO;
+import teamproject.backend.dto.UserDTO;
 import teamproject.backend.model.Role;
 import teamproject.backend.security.RequireRole;
 import teamproject.backend.service.CustomerDashboardService;
@@ -18,6 +22,7 @@ import teamproject.backend.service.CustomerDashboardService;
 @RestController
 @RequestMapping("/dashboard")
 public class CustomerDashboardController {
+
   private final CustomerDashboardService customerDashboardService;
 
   /**
@@ -44,10 +49,18 @@ public class CustomerDashboardController {
     return ResponseEntity.ok(currentOrders);
   }
 
-  @PutMapping("/{user_id}")
+  /**
+   * Updates a user's details, only accessible by managers.
+   *
+   * @param user_id the id of the user to update
+   * @param userDTO the new user details
+   * @return the updated user as a DTO
+   */
+  @PatchMapping("/{user_id}")
   @RequireRole({Role.MANAGER})
-  public ResponseEntity<UserDTO> updateUser(@PathVariable Long user_id, @RequestBody UserDTO userDTO) {
-    UserDTO updatedUser = userService.updateUser(user_id, userDTO);
+  public ResponseEntity<UserDTO> updateUser(@PathVariable Long user_id,
+      @RequestBody UserDTO userDTO) {
+    UserDTO updatedUser = customerDashboardService.updateUser(user_id, userDTO);
     return ResponseEntity.ok(updatedUser);
   }
 }
