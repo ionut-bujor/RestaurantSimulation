@@ -449,9 +449,9 @@ const WaiterDashboard: React.FC = () => {
       />
 
       <main className="flex-grow pt-28 px-6">
-        <div className="max-w-6xl mx-auto space-y-10">
+        <div className="max-w-6xl mx-auto space-y-10 pb-20">
 
-          <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center justify-center flex-wrap gap-3">
             <h1 className="text-4xl font-bold text-slate-800">All Orders</h1>
             {readyOrdersCount > 0 && (
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
@@ -495,8 +495,8 @@ const WaiterDashboard: React.FC = () => {
                   >
                     <div className="space-y-4">
                       {!mine && (
-                        <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 px-3 py-1 text-xs font-semibold text-red-700">
+                          <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
                           Unassigned
                         </div>
                       )}
