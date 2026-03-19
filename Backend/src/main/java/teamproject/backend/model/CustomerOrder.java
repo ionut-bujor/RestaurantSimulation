@@ -201,4 +201,17 @@ public class CustomerOrder {
   public void setUser(User user) {
     this.user = user;
   }
+
+  public void setTableNumber(int tableNumber) {
+    this.tableNumber = tableNumber;
+  }
+
+  public User getWaiter() {
+    return waiter;
+  }
+
+  public void setWaiter(User waiter) {
+    this.waiter = waiter;
+  }
 }
+
