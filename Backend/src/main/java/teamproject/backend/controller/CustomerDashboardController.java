@@ -43,4 +43,11 @@ public class CustomerDashboardController {
     List<CustomerOrderDTO> currentOrders = customerDashboardService.getCurrentOrders(session);
     return ResponseEntity.ok(currentOrders);
   }
+
+  @PutMapping("/{user_id}")
+  @RequireRole({Role.MANAGER})
+  public ResponseEntity<UserDTO> updateUser(@PathVariable Long user_id, @RequestBody UserDTO userDTO) {
+    UserDTO updatedUser = userService.updateUser(user_id, userDTO);
+    return ResponseEntity.ok(updatedUser);
+  }
 }
