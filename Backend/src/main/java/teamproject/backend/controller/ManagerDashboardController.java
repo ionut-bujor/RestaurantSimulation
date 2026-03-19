@@ -10,6 +10,9 @@ import teamproject.backend.model.Role;
 import teamproject.backend.security.RequireRole;
 import teamproject.backend.service.ManagerDashboardService;
 
+/**
+ * Exposes manager dashboard endpoints for pricing analysis.
+ */
 @RestController
 @RequestMapping("/api/v1/manager-dashboard")
 public class ManagerDashboardController {

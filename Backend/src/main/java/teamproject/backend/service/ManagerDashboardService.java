@@ -3,13 +3,14 @@ package teamproject.backend.service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.stereotype.Service;
-
 import teamproject.backend.dto.ManagerPricingDTO;
 import teamproject.backend.model.MenuItem;
 import teamproject.backend.repository.MenuItemRepository;
 
+/**
+ * Provides manager dashboard pricing data for menu items.
+ */
 @Service
 public class ManagerDashboardService {
 
@@ -22,6 +23,11 @@ public class ManagerDashboardService {
     this.pricingService = pricingService;
   }
 
+  /**
+   * Builds pricing analysis data for all menu items.
+   *
+   * @return a list of pricing analysis DTOs
+   */
   public List<ManagerPricingDTO> getPricingData() {
     List<MenuItem> menuItems = menuItemRepository.findAll();
     List<ManagerPricingDTO> pricingData = new ArrayList<>();
@@ -36,8 +42,7 @@ public class ManagerDashboardService {
   private ManagerPricingDTO mapToPricingDto(MenuItem item) {
     BigDecimal sellingPrice = item.getPrice();
     BigDecimal costPrice = item.getCostPrice();
-    BigDecimal marginPercentage =
-        pricingService.calculateMarginPercent(sellingPrice, costPrice);
+    BigDecimal marginPercentage = pricingService.calculateMarginPercent(sellingPrice, costPrice);
 
     ManagerPricingDTO dto = new ManagerPricingDTO();
     dto.setId(item.getId());
@@ -47,9 +52,7 @@ public class ManagerDashboardService {
     dto.setProfitAmount(pricingService.calculateProfit(sellingPrice, costPrice));
     dto.setMarginPercentage(marginPercentage);
     dto.setBelow60(pricingService.isBelowTarget(marginPercentage));
-    dto.setSuggestedMinimumPrice(
-        pricingService.calculateMinimumPriceForTarget(costPrice)
-    );
+    dto.setSuggestedMinimumPrice(pricingService.calculateMinimumPriceForTarget(costPrice));
 
     return dto;
   }
