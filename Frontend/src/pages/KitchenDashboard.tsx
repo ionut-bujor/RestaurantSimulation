@@ -267,7 +267,7 @@ const KitchenDashboard: React.FC = () => {
                           <button
                             onClick={() => handleMarkReady(order.id)}
                             disabled={actionOrderId === order.id}
-                            className="w-full px-4 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="w-full px-4 py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                           >
                             {actionOrderId === order.id
                               ? "Updating..."

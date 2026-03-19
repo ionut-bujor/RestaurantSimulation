@@ -489,7 +489,7 @@ const WaiterDashboard: React.FC = () => {
                     key={order.id}
                     className={`grid md:grid-cols-2 gap-8 items-start border rounded-2xl p-6 shadow-sm ${
                       mine
-                        ? "border-slate-200 bg-white"
+                        ? "border-slate-200 bg-slate-50"
                         : "border-dashed border-slate-300 bg-slate-50/50"
                     }`}
                   >
@@ -579,7 +579,7 @@ const WaiterDashboard: React.FC = () => {
                         <button
                           onClick={() => handleAssignOrder(order)}
                           disabled={assigningOrderId === order.id}
-                          className="w-full mt-2 px-4 py-2 bg-primary text-white rounded-xl font-semibold hover:bg-darkGreen disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          className="w-full mt-2 px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           {assigningOrderId === order.id ? "Assigning..." : "Assign to Me"}
                         </button>
@@ -592,7 +592,7 @@ const WaiterDashboard: React.FC = () => {
                             <button
                               onClick={() => handleConfirmOrder(order.id)}
                               disabled={confirmingOrderId === order.id}
-                              className="w-full mt-2 px-4 py-2 bg-primary text-white rounded-xl font-semibold hover:bg-darkGreen disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="w-full mt-2 px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                               {confirmingOrderId === order.id ? "Confirming..." : "Confirm Order"}
                             </button>
@@ -621,7 +621,7 @@ const WaiterDashboard: React.FC = () => {
                           <button
                             onClick={() => handleUnassignOrder(order.id)}
                             disabled={unassigningOrderId === order.id}
-                            className="w-full mt-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="w-full mt-2 px-4 py-2 bg-slate-200 text-slate-600 rounded-xl font-semibold hover:bg-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                           >
                             {unassigningOrderId === order.id ? "Unassigning..." : "Unassign"}
                           </button>
