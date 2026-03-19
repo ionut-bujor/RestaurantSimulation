@@ -50,6 +50,11 @@ public class CustomerOrder {
   @JoinColumn(name = "user_id", nullable = false)
   private User user;
 
+  @ManyToOne
+  @JoinColumn(name = "waiter_id", nullable = true)
+  private User waiter;
+
+
 
   /**
    * Constructs an order.
@@ -153,7 +158,7 @@ public class CustomerOrder {
     return tableNumber;
   }
 
-  public void setTableNumber(Integer tableNumber) {
+  public void setTableNumber(int tableNumber) {
     this.tableNumber = tableNumber;
   }
 
@@ -196,4 +201,13 @@ public class CustomerOrder {
   public void setUser(User user) {
     this.user = user;
   }
+
+  public User getWaiter() {
+    return waiter;
+  }
+
+  public void setWaiter(User waiter) {
+    this.waiter = waiter;
+  }
 }
+

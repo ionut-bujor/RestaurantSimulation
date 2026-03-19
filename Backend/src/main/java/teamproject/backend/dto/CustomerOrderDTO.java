@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import teamproject.backend.model.OrderStatus;
+import teamproject.backend.model.User;
 
 /**
  * Data Transfer Object representing a customer's order.
@@ -16,6 +17,7 @@ public class CustomerOrderDTO {
   private List<ItemDTOHelper> items;
   private BigDecimal totalPrice;
   private boolean paid;
+  private User waiter;
 
   public Long getId() {
     return id;
@@ -71,5 +73,13 @@ public class CustomerOrderDTO {
 
   public void setPaid(boolean paid) {
     this.paid = paid;
+  }
+
+  public User getWaiter() {
+    return waiter;
+  }
+
+  public void setWaiter(User waiter) {
+    this.waiter = waiter;
   }
 }
