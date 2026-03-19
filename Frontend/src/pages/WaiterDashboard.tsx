@@ -42,6 +42,12 @@ async function assignOrder(orderId: number): Promise<void> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
+// POST /api/v1/waiterDashboard/unassign/{orderId}
+async function unassignOrder(orderId: number): Promise<void> {
+  const res = await fetch(`${BASE}/unassign/${orderId}`, { method: "POST", credentials: "include" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
 const WaiterDashboard: React.FC = () => {
   const { isWaiter } = useAuth();
 
@@ -54,6 +60,7 @@ const WaiterDashboard: React.FC = () => {
   const [confirmingOrderId, setConfirmingOrderId] = useState<number | null>(null);
   const [deliveringOrderId, setDeliveringOrderId] = useState<number | null>(null);
   const [assigningOrderId, setAssigningOrderId] = useState<number | null>(null);
+  const [unassigningOrderId, setUnassigningOrderId] = useState<number | null>(null);
   const [editingItemMap, setEditingItemMap] = useState<Record<string, boolean>>({});
   const [readyNotifications, setReadyNotifications] = useState<ReadyNotification[]>([]);
 
@@ -256,6 +263,24 @@ const WaiterDashboard: React.FC = () => {
       setError("Could not assign order. Please try again.");
     } finally {
       setAssigningOrderId(null);
+    }
+  };
+
+  const handleUnassignOrder = async (orderId: number) => {
+    setUnassigningOrderId(orderId);
+    setError(null);
+    try {
+      await unassignOrder(orderId);
+      const [unassigned, mine] = await Promise.all([
+        fetchUnassignedOrders(),
+        fetchMyOrders(),
+      ]);
+      setUnassignedOrders(unassigned);
+      setMyOrders(mine);
+    } catch {
+      setError("Could not unassign order. Please try again.");
+    } finally {
+      setUnassigningOrderId(null);
     }
   };
 
@@ -592,6 +617,14 @@ const WaiterDashboard: React.FC = () => {
                               {cancellingOrderId === order.id ? "Cancelling..." : "Cancel Order"}
                             </button>
                           )}
+
+                          <button
+                            onClick={() => handleUnassignOrder(order.id)}
+                            disabled={unassigningOrderId === order.id}
+                            className="w-full mt-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          >
+                            {unassigningOrderId === order.id ? "Unassigning..." : "Unassign"}
+                          </button>
                         </>
                       )}
                     </div>
