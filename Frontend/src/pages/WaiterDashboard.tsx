@@ -14,6 +14,7 @@ import {
 } from "../services/orderservice";
 import { CustomerOrderDTO, ItemDTOHelper, Alert } from "../types";
 import { findNewlyReadyOrderIds } from "../lib/orderReadyTransitions";
+import useNow from "../hooks/useNow.ts";
 
 const DELIVERED_REMOVE_DELAY_MS = 4000;
 const POLL_INTERVAL_MS = 5000;
@@ -69,6 +70,9 @@ const WaiterDashboard: React.FC = () => {
   const pollingRequestInFlightRef = useRef(false);
   const toastTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const previousOrderStatusRef = useRef<Record<number, string>>({});
+
+  const now = useNow();
+
 
   // All orders for display — my assigned orders + unassigned ones not already in myOrders
   const allOrders = [
@@ -223,13 +227,17 @@ const WaiterDashboard: React.FC = () => {
 
   const isMyOrder = (orderId: number) => myOrders.some((o) => o.id === orderId);
 
-  const getElapsedTime = (createdAt: string): string => {
-    const diffMs = Date.now() - new Date(createdAt).getTime();
-    const minutes = Math.floor(diffMs / 60000);
-    const hours = Math.floor(minutes / 60);
-    if (hours > 0) return `${hours}h ${minutes % 60}m`;
-    return `${minutes}m`;
-  };
+  const getElapsedTime = (createdAt: string, now: number): string => {
+    const diffMs = now - new Date(createdAt).getTime();
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`;
+    if (minutes > 0) return `${minutes}m ${seconds}s`;
+    return `${seconds}s`;
+};
 
   const statusBadge = (status: string) => {
     const styles: Record<string, string> = {
@@ -451,7 +459,7 @@ const WaiterDashboard: React.FC = () => {
       <main className="flex-grow pt-28 px-6">
         <div className="max-w-6xl mx-auto space-y-10 pb-20">
 
-          <div className="flex items-center justify-center flex-wrap gap-3">
+          <div className="flex items-center flex-wrap gap-3">
             <h1 className="text-4xl font-bold text-slate-800">All Orders</h1>
             {readyOrdersCount > 0 && (
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
@@ -559,8 +567,8 @@ const WaiterDashboard: React.FC = () => {
                         {statusBadge(order.status)}
                       </div>
                       <p className="text-slate-700">
-                        <span className="font-semibold">Time in Progress:</span>{" "}
-                        {order.createdAt ? getElapsedTime(order.createdAt) : "N/A"}
+                        <span className="font-semibold">Time Since Placed:</span>{" "}
+                        {order.createdAt ? getElapsedTime(order.createdAt, now) : "N/A"}
                       </p>
                       <p className="text-slate-700">
                         <span className="font-semibold">Created:</span>{" "}
