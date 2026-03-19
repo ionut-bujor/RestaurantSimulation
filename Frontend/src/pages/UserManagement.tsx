@@ -30,6 +30,12 @@ const UserManagement: React.FC = () => {
     const [addError, setAddError] = useState("");
     const [removeError, setRemoveError] = useState("");
 
+    const [isEditing, setIsEditing] = useState(false);
+    const [editFirstName, setEditFirstName] = useState("");
+    const [editLastName, setEditLastName] = useState("");
+    const [editEmail, setEditEmail] = useState("");
+    const [editRole, setEditRole] = useState("");
+
     const [searchQuery, setSearchQuery] = useState("");
     const [activeRoleFilters, setActiveRoleFilters] = useState<string[]>([]);
 
@@ -92,7 +98,13 @@ const UserManagement: React.FC = () => {
                 className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95"
                 onClick={() => {
                     setRemoveError("");
+                    setIsEditing(false);
                     setSelectedUser(user);
+
+                    setEditFirstName(user.firstName);
+                    setEditLastName(user.lastName);
+                    setEditEmail(user.email);
+                    setEditRole(user.role);
 
                     let selectedName = document.getElementById("selectedName");
                     let selectedEmail = document.getElementById("selectedEmail");
@@ -118,7 +130,7 @@ const UserManagement: React.FC = () => {
             <ManagementHeader />
             <div className="flex items-stretch justify-center gap-x-5 p-10 pt-28">
 
-                {/* AddUser panel */}
+                {/* Add User Panel */}
                 <div id="addPanel" className="flex flex-col justify-between gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
                     <div className="flex flex-col gap-y-5">
                         <h2 className="text-primary font-bold text-lg tracking-wide text-center">Add New User</h2>
@@ -216,60 +228,184 @@ const UserManagement: React.FC = () => {
                     </button>
                 </div>
 
-                {/* SelectedUser panel */}
-                <div id="infoPanel" className="flex flex-col justify-between gap-y-8 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
-                    <div className="flex flex-col gap-y-8">
+                {/* Selected User Panel */}
+                <div id="infoPanel" className="flex flex-col justify-between gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
+                    <div className="flex flex-col gap-y-5">
                         <h2 className="text-primary font-bold text-lg tracking-wide text-center">Selected User</h2>
-                        <p className="font-bold text-primary underline">Name:</p>
-                        <p id="selectedName" className="font-bold text-darkGreen">N/A</p>
-                        <p className="font-bold text-primary underline">Email:</p>
-                        <p id="selectedEmail" className="font-bold text-darkGreen">N/A</p>
-                        <p className="font-bold text-primary underline">Role:</p>
-                        <p id="selectedRole" className="font-bold text-darkGreen">N/A</p>
+
+                        {isEditing ? (
+                            <>
+                                <div className="flex flex-col gap-y-1">
+                                    <label className="text-xs font-semibold text-primary tracking-wide">First Name</label>
+                                    <input
+                                        type="text"
+                                        className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+                                        value={editFirstName}
+                                        onChange={(e) => setEditFirstName(e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="flex flex-col gap-y-1">
+                                    <label className="text-xs font-semibold text-primary tracking-wide">Last Name</label>
+                                    <input
+                                        type="text"
+                                        className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+                                        value={editLastName}
+                                        onChange={(e) => setEditLastName(e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="flex flex-col gap-y-1">
+                                    <label className="text-xs font-semibold text-primary tracking-wide">Email</label>
+                                    <input
+                                        type="text"
+                                        className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+                                        value={editEmail}
+                                        onChange={(e) => setEditEmail(e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="flex flex-col gap-y-1">
+                                    <label className="text-xs font-semibold text-primary tracking-wide">Role</label>
+                                    <select
+                                        className="bg-white p-3 rounded-xl border border-slate-100 shadow-md"
+                                        value={editRole}
+                                        onChange={(e) => setEditRole(e.target.value)}
+                                    >
+                                        <option value="CUSTOMER">Customer</option>
+                                        <option value="WAITER">Waiter</option>
+                                        <option value="KITCHEN">Kitchen</option>
+                                        <option value="MANAGER">Manager</option>
+                                    </select>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <p className="font-bold text-primary underline">Name:</p>
+                                <p id="selectedName" className="font-bold text-darkGreen">
+                                    {selectedUser ? `${selectedUser.firstName} ${selectedUser.lastName}` : "N/A"}
+                                </p>
+                                <p className="font-bold text-primary underline">Email:</p>
+                                <p id="selectedEmail" className="font-bold text-darkGreen">
+                                    {selectedUser?.email ?? "N/A"}
+                                </p>
+                                <p className="font-bold text-primary underline">Role:</p>
+                                <p id="selectedRole" className="font-bold text-darkGreen">
+                                    {selectedUser?.role ?? "N/A"}
+                                </p>
+                            </>
+                        )}
+
                         {removeError && <p className="text-red-500">{removeError}</p>}
                     </div>
-                    <button
-                        className="w-full flex items-center justify-center gap-2 bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95"
-                        onClick={async () => {
-                            setRemoveError("");
 
-                            let email = selectedUser?.email;
-                            if (!email) {
-                                setRemoveError("No User Selected");
-                                return;
-                            }
+                    <div className="flex flex-col gap-y-3">
+                        {/* Update / Save / Cancel buttons */}
+                        {!isEditing ? (
+                            <button
+                                className="w-full flex items-center justify-center gap-2 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+                                onClick={() => {
+                                    setRemoveError("");
+                                    if (!selectedUser) {
+                                        setRemoveError("No User Selected");
+                                        return;
+                                    }
+                                    setIsEditing(true);
+                                }}
+                            >
+                                Update User
+                                <span className="material-symbols-outlined text-xl leading-none">edit</span>
+                            </button>
+                        ) : (
+                            <div className="flex gap-3">
+                                <button
+                                    className="flex-1 flex items-center justify-center gap-2 bg-primary text-white px-4 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95 text-sm"
+                                    onClick={async () => {
+                                        setRemoveError("");
+                                        if (!editFirstName || !editLastName || !editEmail || !editRole) {
+                                            setRemoveError("Missing Information");
+                                            return;
+                                        }
+                                        try {
+                                            const request: Request = new Request("http://localhost:8080/api/v1/users/adminUpdateUser", {
+                                                method: "POST",
+                                                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                                                credentials: "include",
+                                                body: new URLSearchParams({
+                                                    originalEmail: selectedUser?.email ?? "",
+                                                    firstName: editFirstName,
+                                                    lastName: editLastName,
+                                                    email: editEmail,
+                                                    role: editRole,
+                                                })
+                                            });
+                                            const response = await fetch(request);
+                                            if (response.ok) {
+                                                setSelectedUser({ ...selectedUser!, firstName: editFirstName, lastName: editLastName, email: editEmail, role: editRole });
+                                                setIsEditing(false);
+                                            } else {
+                                                setRemoveError("Update Failed");
+                                            }
+                                        } catch (err) {
+                                            setRemoveError("Server Error");
+                                        }
+                                    }}
+                                >
+                                    Save
+                                    <span className="material-symbols-outlined text-xl leading-none">check</span>
+                                </button>
+                                <button
+                                    className="flex-1 flex items-center justify-center gap-2 bg-slate-100 text-slate-600 px-4 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-slate-200 transition-all active:scale-95 text-sm"
+                                    onClick={() => {
+                                        setRemoveError("");
+                                        setIsEditing(false);
+                                    }}
+                                >
+                                    Cancel
+                                    <span className="material-symbols-outlined text-xl leading-none">close</span>
+                                </button>
+                            </div>
+                        )}
 
-                            try {
-                                const request: Request = new Request("http://localhost:8080/api/v1/users/adminRemoveUser", {
-                                    method: "POST",
-                                    headers: {
-                                        "Content-Type": "application/x-www-form-urlencoded",
-                                    },
-                                    credentials: "include",
-                                    body: new URLSearchParams({ email })
-                                });
-
-                                const response = await fetch(request);
-                                if (response.ok) {
-                                    console.log("success");
+                        {/* Delete button — always visible */}
+                        <button
+                            className="w-full flex items-center justify-center gap-2 bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95"
+                            onClick={async () => {
+                                setRemoveError("");
+                                const emailToRemove = selectedUser?.email;
+                                if (!emailToRemove) {
+                                    setRemoveError("No User Selected");
+                                    return;
                                 }
-                            } catch (err) {
-                                setRemoveError("ServerError");
-                            }
-                        }}
-                    >
-                        Delete User
-                        <span className="material-symbols-outlined text-xl leading-none">person_remove</span>
-                    </button>
+                                try {
+                                    const request: Request = new Request("http://localhost:8080/api/v1/users/adminRemoveUser", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                                        credentials: "include",
+                                        body: new URLSearchParams({ email: emailToRemove })
+                                    });
+                                    const response = await fetch(request);
+                                    if (response.ok) {
+                                        console.log("success");
+                                    }
+                                } catch (err) {
+                                    setRemoveError("Server Error");
+                                }
+                            }}
+                        >
+                            Delete User
+                            <span className="material-symbols-outlined text-xl leading-none">person_remove</span>
+                        </button>
+                    </div>
                 </div>
 
-                {/* AllUsers panel */}
+                {/* All Users Panel */}
                 <div id="memberPanel" className="flex flex-col gap-y-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px] max-h-[calc(100vh-10rem)] overflow-y-auto">
 
-                    {/* title */}
-                    <h2 className="text-primary font-bold text-lg tracking-wide text-center sticky top-0 bg-white pb-2 z-10">All Users</h2>
+                    {/* Title */}
+                    <h2 className="text-primary font-bold text-lg tracking-wide text-center top-0 bg-white pb-2 z-10">All Users</h2>
 
-                    {/* Search users */}
+                    {/* Search Bar */}
                     <div className="relative">
                         <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
                         <input
@@ -281,7 +417,7 @@ const UserManagement: React.FC = () => {
                         />
                     </div>
 
-                    {/* RoleFilter buttons */}
+                    {/* Role Filter Buttons */}
                     <div className="flex justify-center gap-2">
                         {ROLE_FILTERS.map((filter) => (
                             <button
