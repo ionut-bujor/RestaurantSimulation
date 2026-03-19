@@ -178,8 +178,12 @@ public class WaiterDashboardService {
         .collect(Collectors.toList());
   }
 
-  /*
-   * This unassigns an order from a waiter by saving waiter associated with an order as null.
+
+  /**
+   * Unassigns the waiter from an order by setting the waiter field to null.
+   *
+   * @param orderId The id of the order to unassign.
+   * @throws ResponseStatusException 404 if the order cannot be found.
    */
   @Transactional
   public void unassignOrder(Long orderId) {
