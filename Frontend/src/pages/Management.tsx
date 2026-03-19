@@ -23,7 +23,7 @@ const Management: React.FC = () => {
 	const [addError, setAddError] = useState("");
 	const [removeError, setRemoveError] = useState("");
 
-	// Issue #101 states
+	
 	const [costPrice, setCostPrice] = useState("");
 	const [sellingPrice, setSellingPrice] = useState("");
 
@@ -49,7 +49,7 @@ const Management: React.FC = () => {
 		fetchUsers();
 	}, []);
 
-	// Issue #101 calculations
+
 	const parsedCostPrice = Number(costPrice);
 	const parsedSellingPrice = Number(sellingPrice);
 
@@ -260,7 +260,7 @@ const Management: React.FC = () => {
 					</button>
 				</div>
 
-				{/* 60% Margin Calculator */}
+				
 				<div
 					id="marginPanel"
 					className="flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]"
