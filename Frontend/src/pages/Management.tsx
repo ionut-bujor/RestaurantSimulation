@@ -46,24 +46,28 @@ const management: React.FC = () => {
 		}
 	})()
 
-	// Margin calculator 
+	// Margin calculator helpers
 	const parsedCostPrice = Number(costPrice);
 	const parsedSellingPrice = Number(sellingPrice);
 
-	const hasValidPrices =
-		costPrice !== "" &&
-		sellingPrice !== "" &&
-		!Number.isNaN(parsedCostPrice) &&
-		!Number.isNaN(parsedSellingPrice) &&
-		parsedCostPrice > 0;
-
+	const hasValidPrices = costPrice !== "" && sellingPrice !== "" && !Number.isNaN(parsedCostPrice) && !Number.isNaN(parsedSellingPrice) && parsedCostPrice > 0;
 	const minimumSellingPrice = hasValidPrices ? parsedCostPrice * 1.6 : 0;
-	const actualMarginPercentage = hasValidPrices
-		? ((parsedSellingPrice - parsedCostPrice) / parsedCostPrice) * 100
-		: 0;
+	const actualMarginPercentage = hasValidPrices ? ((parsedSellingPrice - parsedCostPrice) / parsedCostPrice) * 100 : 0;
+	const meetsSixtyPercentMargin = hasValidPrices && parsedSellingPrice >= minimumSellingPrice;
 
-	const meetsSixtyPercentMargin =
-		hasValidPrices && parsedSellingPrice >= minimumSellingPrice;
+	// Helper for display status text
+	const marginStatusText = hasValidPrices
+		? meetsSixtyPercentMargin
+			? "Meets 60% margin"
+			: "Below 60% margin"
+		: "Waiting for input";
+
+	// Helper for display status color
+	const marginStatusColor = hasValidPrices
+		? meetsSixtyPercentMargin
+			? "text-green-600"
+			: "text-red-500"
+		: "text-slate-500";
 
 	const listUsers = () => {
 		return users.map((user: user) => (
@@ -283,8 +287,8 @@ const management: React.FC = () => {
 						<p className="text-lg font-bold text-darkGreen">{hasValidPrices ? `${actualMarginPercentage.toFixed(2)}%` : "Enter valid prices"}</p>
 
 						<p className="text-sm font-semibold text-primary">Status:</p>
-						<p className={`text-lg font-bold ${hasValidPrices ? meetsSixtyPercentMargin ? "text-green-600" : "text-red-500" : "text-slate-500"}`}>
-							{hasValidPrices ? meetsSixtyPercentMargin ? "Meets 60% margin" : "Below 60% margin" : "Waiting for input"}
+						<p className={`text-lg font-bold ${marginStatusColor}`}>
+							{marginStatusText}
 						</p>
 					</div>
 				</div>
