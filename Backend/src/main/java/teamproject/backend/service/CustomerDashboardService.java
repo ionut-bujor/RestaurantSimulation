@@ -46,8 +46,8 @@ public class CustomerDashboardService {
   }
 
   /**
-   * Used to retrieve current orders (!paid and !delivered).
-   * It returns the ones related to the user that is logged in.
+   * Used to retrieve current orders (!paid and !delivered). It returns the ones related to the user
+   * that is logged in.
    *
    * @param session session used to determine user logged in
    * @return all the orders related to the user
@@ -65,27 +65,24 @@ public class CustomerDashboardService {
 
     List<CustomerOrder> matchingOrders = customerOrderRepo.findByUserId(id);
 
-    return matchingOrders.stream()
-        .map(orderMapper::orderToDto)
-        .toList();
+    return matchingOrders.stream().map(orderMapper::orderToDto).toList();
   }
 
   /**
    * Updates a user's details.
    *
-   * @param user_id the id of the user to update
-   * @param userDTO the new user details
+   * @param userId the id of the user to update
+   * @param userDto the new user details
    * @return the updated user as a DTO
    */
-  public UserDTO updateUser(Long user_id, UserDTO userDTO) {
-    User user = userRepository.findById(user_id)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND, "User not found"));
+  public UserDTO updateUser(Long userId, UserDTO userDto) {
+    User user = userRepository.findById(userId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-    user.setFirstName(userDTO.getFirstName());
-    user.setlastName(userDTO.getlastName());
-    user.setEmail(userDTO.getEmail());
-    user.setRole(userDTO.getRole());
+    user.setFirstName(userDto.getFirstName());
+    user.setlastName(userDto.getlastName());
+    user.setEmail(userDto.getEmail());
+    user.setRole(userDto.getRole());
     userRepository.save(user);
 
     UserDTO dto = new UserDTO();

@@ -152,15 +152,15 @@ public class UserController {
   /**
    * Updates a user's details, only accessible by managers.
    *
-   * @param user_id the id of the user to update
-   * @param userDTO the new user details
+   * @param userId the id of the user to update
+   * @param userDto the new user details
    * @return the updated user as a DTO
    */
   @PatchMapping("/{user_id}")
   @RequireRole({Role.MANAGER})
-  public ResponseEntity<UserDTO> updateUser(@PathVariable Long user_id,
-      @RequestBody UserDTO userDTO) {
-    UserDTO updatedUser = customerDashboardService.updateUser(user_id, userDTO);
+  public ResponseEntity<UserDTO> updateUser(@PathVariable Long userId,
+      @RequestBody UserDTO userDto) {
+    UserDTO updatedUser = customerDashboardService.updateUser(userId, userDto);
     return ResponseEntity.ok(updatedUser);
   }
 }
