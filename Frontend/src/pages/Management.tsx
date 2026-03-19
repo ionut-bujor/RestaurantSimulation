@@ -8,6 +8,7 @@ const Management: React.FC = () => {
 
   return (
     <main>
+      <ManagementHeader />
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
           <div className="text-center">
@@ -30,27 +31,28 @@ const Management: React.FC = () => {
             </div>
           </div>
 
-        <button
-			className="w-full flex flex-col items-center justify-center gap-1 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-xl shadow-primary/20 active:scale-95"
-			onClick={() => navigate('/management/restaurant')}
-			>
-			Restaurant Management
-			<span className="material-symbols-outlined text-xl leading-none">restaurant</span>
-		</button>
-		<button
-			className="w-full flex flex-col items-center justify-center gap-1 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-xl shadow-primary/20 active:scale-95"
-			onClick={() => navigate('/management/users')}
-			>
-			User Management
-			<span className="material-symbols-outlined text-xl leading-none">person</span>
-		</button>
-		<a
-			href="/"
-			className="text-center text-xs text-slate-400 uppercase tracking-widest hover:text-primary transition-colors"
-		>
-			← Back to Menu
-		</a>
-		
+          <button
+            className="w-full flex flex-col items-center justify-center gap-1 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-xl shadow-primary/20 active:scale-95"
+            onClick={() => navigate('/management/restaurant')}
+          >
+            Restaurant Management
+            <span className="material-symbols-outlined text-xl leading-none">restaurant</span>
+          </button>
+
+          <button
+            className="w-full flex flex-col items-center justify-center gap-1 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-xl shadow-primary/20 active:scale-95"
+            onClick={() => navigate('/management/users')}
+          >
+            User Management
+            <span className="material-symbols-outlined text-xl leading-none">person</span>
+          </button>
+
+          <a
+            href="/"
+            className="text-center text-xs text-slate-400 uppercase tracking-widest hover:text-primary transition-colors"
+          >
+            ← Back to Menu
+          </a>
         </div>
       </div>
     </main>
