@@ -1,6 +1,7 @@
 package teamproject.backend.controller;
 
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -91,5 +92,24 @@ public class WaiterDashboardController {
   public ResponseEntity<Void> cancelOrder(@PathVariable Long id) {
     waiterDashboardService.cancelOrder(id);
     return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/tables")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<List<CustomerOrderDTO>> getUnassignedOTables(
+      @PathVariable int table_number){
+
+    List<CustomerOrderDTO> unassignedOrders = waiterDashboardService.getUnassignedTables();
+
+    return ResponseEntity.ok(unassignedOrders);
+  }
+
+  @PostMapping("/assign/{order_id}")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+
+  public ResponseEntity<Void> assignTable(
+      @PathVariable long order_id){
+    waiterDashboardService.assignOrder(order_id);
+    return ResponseEntity.status(HttpStatus.ACCEPTED).build();
   }
 }
