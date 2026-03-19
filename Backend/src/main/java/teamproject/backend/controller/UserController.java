@@ -7,7 +7,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,6 +18,7 @@ import teamproject.backend.dto.UserDTO;
 import teamproject.backend.model.Role;
 import teamproject.backend.model.User;
 import teamproject.backend.security.RequireRole;
+import teamproject.backend.service.CustomerDashboardService;
 import teamproject.backend.service.ServiceUser;
 
 /**
@@ -25,6 +29,7 @@ import teamproject.backend.service.ServiceUser;
 public class UserController {
   private final ServiceUser serviceUser;
   private final BCryptPasswordEncoder passwordEncoder;
+  private final CustomerDashboardService customerDashboardService;
 
   /**
    * Constructor used to inject the service class within the UserController.
@@ -33,9 +38,11 @@ public class UserController {
    * @param passwordEncoder - The BCrypt password encoder which handles encrypting and decrypting
    *        passwords.
    */
-  public UserController(ServiceUser serviceUser, BCryptPasswordEncoder passwordEncoder) {
+  public UserController(ServiceUser serviceUser, BCryptPasswordEncoder passwordEncoder,
+      CustomerDashboardService customerDashboardService) {
     this.serviceUser = serviceUser;
     this.passwordEncoder = passwordEncoder;
+    this.customerDashboardService = customerDashboardService;
   }
 
   /**
@@ -140,5 +147,20 @@ public class UserController {
 
     return ResponseEntity.status(HttpStatus.ACCEPTED).build(); // HTTP 202 - user deletion success
 
+  }
+
+  /**
+   * Updates a user's details, only accessible by managers.
+   *
+   * @param user_id the id of the user to update
+   * @param userDTO the new user details
+   * @return the updated user as a DTO
+   */
+  @PatchMapping("/{user_id}")
+  @RequireRole({Role.MANAGER})
+  public ResponseEntity<UserDTO> updateUser(@PathVariable Long user_id,
+      @RequestBody UserDTO userDTO) {
+    UserDTO updatedUser = customerDashboardService.updateUser(user_id, userDTO);
+    return ResponseEntity.ok(updatedUser);
   }
 }
