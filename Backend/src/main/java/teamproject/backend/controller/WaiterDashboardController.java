@@ -122,4 +122,18 @@ public class WaiterDashboardController {
     waiterDashboardService.assignOrder(orderId, session);
     return ResponseEntity.ok().build();
   }
+
+  /**
+   * This returns all orders assigned to the currently logged in waiter.
+   *
+   * @param request The HTTP request containing the session.
+   * @return A response entity containing a list of orders assigned to the current waiter.
+   */
+  @GetMapping("/myTables")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<List<CustomerOrderDTO>> getMyTables(HttpServletRequest request) {
+    HttpSession session = request.getSession(false);
+    List<CustomerOrderDTO> myTables = waiterDashboardService.getMyTables(session);
+    return ResponseEntity.ok(myTables);
+  }
 }

@@ -14,6 +14,7 @@ import teamproject.backend.dto.CustomerOrderDTO;
 import teamproject.backend.model.CustomerOrder;
 import teamproject.backend.model.OrderItem;
 import teamproject.backend.model.OrderStatus;
+import teamproject.backend.model.User;
 import teamproject.backend.repository.CustomerOrderRepository;
 
 /**
@@ -185,5 +186,19 @@ public class WaiterDashboardService {
         ));
     order.setWaiter(userService.getCurrentUser(session));
     orderRepository.save(order);
+  }
+
+  /**
+   * This returns all orders assigned to the currently logged in waiter.
+   *
+   * @param session The current HTTP session.
+   * @return A list of orders assigned to the current waiter.
+   */
+  @Transactional(readOnly = true)
+  public List<CustomerOrderDTO> getMyTables(HttpSession session) {
+    User waiter = userService.getCurrentUser(session);
+    return orderRepository.findOrdersByWaiter(waiter).stream()
+        .map(orderMapper::orderToDto)
+        .collect(Collectors.toList());
   }
 }
