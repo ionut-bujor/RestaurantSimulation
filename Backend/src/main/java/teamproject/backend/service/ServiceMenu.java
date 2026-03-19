@@ -84,6 +84,7 @@ public class ServiceMenu {
     menuItem.setName(dto.getTitle());
     menuItem.setDescription(dto.getDesc());
     menuItem.setPrice(dto.getPrice_usd());
+    menuItem.setCostPrice(dto.getCostPrice());
     menuItem.setImageUrl(dto.getImg());
     menuItem.setCalories(dto.getKcal());
     menuItem.setAllergens(dto.getAllergen_list());
@@ -111,6 +112,7 @@ public class ServiceMenu {
     dto.setDesc(menuItem.getDescription());
     dto.setQuantity(menuItem.getQuantity());
     dto.setPrice_usd(menuItem.getPrice());
+    dto.setCostPrice(menuItem.getCostPrice());
     dto.setImg(menuItem.getImageUrl());
     dto.setKcal(menuItem.getCalories());
     dto.setAllergen_list(menuItem.getAllergens());
@@ -210,6 +212,7 @@ public class ServiceMenu {
     updateIfNotNull(menuDto.getTitle(), menuItem::setName);
     updateIfNotNull(menuDto.getDesc(), menuItem::setDescription);
     updateIfNotNull(menuDto.getPrice_usd(), menuItem::setPrice);
+    updateIfNotNull(menuDto.getCostPrice(), menuItem::setCostPrice);
     updateIfNotNull(menuDto.getImg(), menuItem::setImageUrl);
     updateIfNotNull(menuDto.getKcal(), menuItem::setCalories);
     updateIfNotNull(menuDto.getAllergen_list(), menuItem::setAllergens);
