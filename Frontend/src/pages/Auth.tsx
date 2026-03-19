@@ -21,7 +21,7 @@ const auth: React.FC = () => {
 
 					{error && <p className="text-red-500">{error}</p>}
 
-					<button className="w-full bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+					<button className="w-full bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-xl shadow-primary/20 active:scale-95"
 					onClick={async () => {
 						setError("");
 						try {
@@ -60,14 +60,14 @@ const auth: React.FC = () => {
     					<p className="text-slate-400 text-xs uppercase tracking-widest mt-1">Welcome back</p>
 					</div>
 					<button 
-						className="bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+						className="bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-xl shadow-primary/20 active:scale-95"
 						onClick={() => {
 							window.location.href = "/";
 						}}>
 						Continue as guest
 					</button>
 					<button 
-						className="bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+						className="bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-xl shadow-primary/20 active:scale-95"
 						onClick={() => {
 							let loginOptions = document.getElementById("loginOptions");
 							let loginScreen = document.getElementById("loginScreen")

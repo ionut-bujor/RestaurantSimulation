@@ -42,6 +42,9 @@ public class MenuItem {
 
   @Column(name = "calories")
   private int calories;
+  
+  @Column(nullable = false)
+  private BigDecimal costPrice;
 
   // this means that this is stored in a different table to not break normalisation principles
   // one-many relationship between the menu item and the allergies
@@ -109,6 +112,16 @@ public class MenuItem {
 
   public void setPrice(BigDecimal price) {
     this.price = price;
+  }
+  
+  public BigDecimal getCostPrice() {
+    return costPrice;
+    
+  }
+  
+  public void setCostPrice(BigDecimal costPrice) {
+    this.costPrice = costPrice;
+    
   }
 
   public void setQuantity(int quantity) {

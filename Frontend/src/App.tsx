@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import Menu from './pages/Menu'
 import Auth from './pages/Auth'
 import Register from './pages/Register'
@@ -10,7 +10,7 @@ import OrderConfirmation from './pages/OrderConfirmation'
 import StripeSuccess from './pages/StripeSuccess'
 import StripeCancel from './pages/StripeCancel'
 import Management from './pages/Management'
-
+import UserManagement from './pages/UserManagement'
 import { useAuth } from './context/AuthContext'
 
 const App: React.FC = () => {
@@ -34,7 +34,7 @@ const App: React.FC = () => {
             ) : isWaiter() ? (
               <WaiterDashboard />
             ) : isManager() ? (
-              <Management />
+              <Navigate to='/management' replace />
             ) : (
               <CustomerDashboard />
             )
@@ -43,6 +43,8 @@ const App: React.FC = () => {
         <Route path='/kitchen-dashboard' element={<KitchenDashboard />} />
         <Route path='/waiter-dashboard' element={<WaiterDashboard />} />
         <Route path='/management' element={<Management />} />
+        {/* <Route path='/management/restaurant' element={<RestaurantManagement />} /> */}
+        <Route path='/management/users' element={<UserManagement />} />
       </Routes>
     </Router>
   );

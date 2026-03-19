@@ -31,7 +31,9 @@ public class MenuItemDTO {
   @PositiveOrZero (message = "Calories can't be negative")
   private int kcal;
   private List<Allergens> allergen_list;
-
+  private BigDecimal costPrice;
+  
+  
   // getters and setters
   public String getTitle() {
     return title;
@@ -111,5 +113,13 @@ public class MenuItemDTO {
 
   public void setQuantity(int quantity) {
     this.quantity = quantity;
+  }
+
+  public BigDecimal getCostPrice() {
+    return costPrice;
+  }
+
+  public void setCostPrice(BigDecimal costPrice) {
+    this.costPrice = costPrice;
   }
 }
