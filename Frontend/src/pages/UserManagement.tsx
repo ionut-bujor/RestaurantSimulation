@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ManagementHeader from "../components/ManagementHeader";
 import RoleBadge from "../components/RoleBadge";
 
@@ -10,10 +10,17 @@ interface user {
     lastName: string
 }
 
+const ROLE_FILTERS = [
+    { label: "CUSTOMER", icon: "person" },
+    { label: "WAITER", icon: "room_service" },
+    { label: "KITCHEN", icon: "soup_kitchen" },
+    { label: "MANAGER", icon: "manage_accounts" },
+];
+
 const UserManagement: React.FC = () => {
-    const [users, setUsers] = useState([]);
+    const [users, setUsers] = useState<user[]>([]);
     const [selectedUser, setSelectedUser] = useState<user>();
-    
+
     const [email, setEmail] = useState("");
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -23,27 +30,63 @@ const UserManagement: React.FC = () => {
     const [addError, setAddError] = useState("");
     const [removeError, setRemoveError] = useState("");
 
-    (async () => {
-        try {
-            const request: Request = new Request("http://localhost:8080/api/v1/users/getAllUsers", {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                credentials: "include",
-            })
+    const [searchQuery, setSearchQuery] = useState("");
+    const [activeRoleFilters, setActiveRoleFilters] = useState<string[]>([]);
 
-            const response = await fetch(request);
-            if (response.ok) {
-                setUsers(await response.json());
+    useEffect(() => {
+        (async () => {
+            try {
+                const request: Request = new Request("http://localhost:8080/api/v1/users/getAllUsers", {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    credentials: "include",
+                });
+
+                const response = await fetch(request);
+                if (response.ok) {
+                    setUsers(await response.json());
+                }
+            } catch (err) {
+                console.log(err);
             }
-        } catch (err) {
-            console.log(err);
-        }
-    })()
+        })();
+    }, []);
+
+    const toggleRoleFilter = (roleLabel: string) => {
+        setActiveRoleFilters(prev =>
+            prev.includes(roleLabel)
+                ? prev.filter(r => r !== roleLabel)
+                : [...prev, roleLabel]
+        );
+    };
+
+    const filteredUsers = users.filter((user: user) => {
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const matchesSearch =
+            searchQuery.trim() === "" ||
+            fullName.includes(searchQuery.toLowerCase()) ||
+            user.email.toLowerCase().includes(searchQuery.toLowerCase());
+
+        const matchesRole =
+            activeRoleFilters.length === 0 ||
+            activeRoleFilters.includes(user.role);
+
+        return matchesSearch && matchesRole;
+    });
 
     const listUsers = () => {
-        return users.map((user: user) => (
+        if (filteredUsers.length === 0) {
+            return (
+                <div className="py-8 text-center">
+                    <span className="material-symbols-outlined text-4xl text-slate-200">manage_search</span>
+                    <p className="mt-2 text-slate-400 text-sm font-medium">No users found.</p>
+                </div>
+            );
+        }
+
+        return filteredUsers.map((user: user) => (
             <button
                 key={user.id}
                 className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-primary hover:text-white hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95"
@@ -64,17 +107,18 @@ const UserManagement: React.FC = () => {
             >
                 <div className="flex flex-col items-center gap-y-2">
                     <span>{user.firstName + " " + user.lastName}</span>
-                    <RoleBadge role={user.role}/>
+                    <RoleBadge role={user.role} />
                 </div>
             </button>
-        ))
-    }
+        ));
+    };
 
     return (
         <main>
             <ManagementHeader />
             <div className="flex items-stretch justify-center gap-x-5 p-10 pt-28">
 
+                {/* AddUser panel */}
                 <div id="addPanel" className="flex flex-col justify-between gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
                     <div className="flex flex-col gap-y-5">
                         <h2 className="text-primary font-bold text-lg tracking-wide text-center">Add New User</h2>
@@ -138,7 +182,8 @@ const UserManagement: React.FC = () => {
 
                         {addError && <p className="text-red-500">{addError}</p>}
                     </div>
-                    <button className="w-full flex items-center justify-center gap-2 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
+                    <button
+                        className="w-full flex items-center justify-center gap-2 bg-primary text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-darkGreen transition-all shadow-xl shadow-primary/20 active:scale-95"
                         onClick={async () => {
                             setAddError("");
 
@@ -154,14 +199,8 @@ const UserManagement: React.FC = () => {
                                         "Content-Type": "application/x-www-form-urlencoded",
                                     },
                                     credentials: "include",
-                                    body: new URLSearchParams({
-                                        firstName,
-                                        lastName,
-                                        email,
-                                        password,
-                                        role
-                                    })
-                                })
+                                    body: new URLSearchParams({ firstName, lastName, email, password, role })
+                                });
 
                                 const response = await fetch(request);
                                 if (response.ok) {
@@ -169,25 +208,28 @@ const UserManagement: React.FC = () => {
                                 }
                             } catch (err) {
                                 setAddError("Server Error");
-                            }}
-                        }>
+                            }
+                        }}
+                    >
                         Add User
                         <span className="material-symbols-outlined text-xl leading-none">person_add</span>
                     </button>
                 </div>
 
+                {/* SelectedUser panel */}
                 <div id="infoPanel" className="flex flex-col justify-between gap-y-8 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
                     <div className="flex flex-col gap-y-8">
                         <h2 className="text-primary font-bold text-lg tracking-wide text-center">Selected User</h2>
                         <p className="font-bold text-primary underline">Name:</p>
                         <p id="selectedName" className="font-bold text-darkGreen">N/A</p>
-                        <p className="font-bold text-primary underline">Email:</p	>
+                        <p className="font-bold text-primary underline">Email:</p>
                         <p id="selectedEmail" className="font-bold text-darkGreen">N/A</p>
                         <p className="font-bold text-primary underline">Role:</p>
                         <p id="selectedRole" className="font-bold text-darkGreen">N/A</p>
                         {removeError && <p className="text-red-500">{removeError}</p>}
                     </div>
-                    <button className="w-full flex items-center justify-center gap-2 bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95"
+                    <button
+                        className="w-full flex items-center justify-center gap-2 bg-accent text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-[#8A0821] transition-all shadow-xl shadow-primary/20 active:scale-95"
                         onClick={async () => {
                             setRemoveError("");
 
@@ -204,10 +246,8 @@ const UserManagement: React.FC = () => {
                                         "Content-Type": "application/x-www-form-urlencoded",
                                     },
                                     credentials: "include",
-                                    body: new URLSearchParams({
-                                        email
-                                    })
-                                })
+                                    body: new URLSearchParams({ email })
+                                });
 
                                 const response = await fetch(request);
                                 if (response.ok) {
@@ -215,21 +255,63 @@ const UserManagement: React.FC = () => {
                                 }
                             } catch (err) {
                                 setRemoveError("ServerError");
-                            }}
-                        }>
+                            }
+                        }}
+                    >
                         Delete User
                         <span className="material-symbols-outlined text-xl leading-none">person_remove</span>
                     </button>
                 </div>
 
-                <div id="memberPanel" className="flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px] max-h-[calc(100vh-10rem)] overflow-y-auto">
-                    <h2 className="text-primary font-bold text-lg tracking-wide text-center top-0 bg-white pb-2">All Users</h2>
-                    {listUsers()}
+                {/* AllUsers panel */}
+                <div id="memberPanel" className="flex flex-col gap-y-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px] max-h-[calc(100vh-10rem)] overflow-y-auto">
+
+                    {/* title */}
+                    <h2 className="text-primary font-bold text-lg tracking-wide text-center sticky top-0 bg-white pb-2 z-10">All Users</h2>
+
+                    {/* Search users */}
+                    <div className="relative">
+                        <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
+                        <input
+                            type="text"
+                            placeholder="Search by name or email..."
+                            className="w-full bg-white pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 shadow-sm text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+
+                    {/* RoleFilter buttons */}
+                    <div className="flex justify-center gap-2">
+                        {ROLE_FILTERS.map((filter) => (
+                            <button
+                                key={filter.label}
+                                onClick={() => toggleRoleFilter(filter.label)}
+                                title={filter.label.charAt(0) + filter.label.slice(1).toLowerCase()}
+                                className={`flex items-center justify-center w-10 h-10 rounded-xl border transition-all ${
+                                    activeRoleFilters.includes(filter.label)
+                                        ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
+                                        : "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
+                                }`}
+                            >
+                                <span className="material-symbols-outlined text-lg leading-none">{filter.icon}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Divider */}
+                    <div className="h-px bg-slate-100" />
+
+                    {/* User List */}
+                    <div className="flex flex-col gap-y-3">
+                        {listUsers()}
+                    </div>
+
                 </div>
 
             </div>
-        </main>	
+        </main>
     );
-}
+};
 
 export default UserManagement;
