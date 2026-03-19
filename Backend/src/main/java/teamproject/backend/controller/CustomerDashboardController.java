@@ -18,6 +18,7 @@ import teamproject.backend.service.CustomerDashboardService;
 @RestController
 @RequestMapping("/dashboard")
 public class CustomerDashboardController {
+
   private final CustomerDashboardService customerDashboardService;
 
   /**
