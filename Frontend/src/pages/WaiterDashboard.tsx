@@ -12,7 +12,7 @@ import {
   deliverTableOrder,
   updateTableOrderItem,
 } from "../services/orderservice";
-import { CustomerOrderDTO, ItemDTOHelper } from "../types";
+import { CustomerOrderDTO, ItemDTOHelper, Alert } from "../types";
 import { findNewlyReadyOrderIds } from "../lib/orderReadyTransitions";
 
 const DELIVERED_REMOVE_DELAY_MS = 4000;
@@ -192,8 +192,26 @@ const WaiterDashboard: React.FC = () => {
     };
   }, [clearToastTimer]);
 
+  const [activeTab, setActiveTab] = useState<'orders' | 'alerts'>('orders');
+  const [alerts, setAlerts] = useState<Alert[]>(() => {
+    const saved = localStorage.getItem('waiterAlerts');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse alerts from localStorage", e);
+      }
+    }
+    return [];
+  });
+
+  // Save to localStorage whenever alerts change
+  React.useEffect(() => {
+    localStorage.setItem('waiterAlerts', JSON.stringify(alerts));
+  }, [alerts]);
+
   if (!isWaiter()) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   const isMyOrder = (orderId: number) => myOrders.some((o) => o.id === orderId);
@@ -215,9 +233,8 @@ const WaiterDashboard: React.FC = () => {
       CANCELLED: "bg-red-100 text-red-700 border-red-200",
     };
     return (
-      <span className={`inline-block px-2 py-0.5 rounded-full border text-xs font-semibold ${
-        styles[status] ?? "bg-slate-100 text-slate-600 border-slate-200"
-      }`}>
+      <span className={`inline-block px-2 py-0.5 rounded-full border text-xs font-semibold ${styles[status] ?? "bg-slate-100 text-slate-600 border-slate-200"
+        }`}>
         {status}
       </span>
     );
