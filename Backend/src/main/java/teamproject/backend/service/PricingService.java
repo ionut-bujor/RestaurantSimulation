@@ -2,7 +2,6 @@ package teamproject.backend.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-
 import org.springframework.stereotype.Service;
 
 @Service
@@ -39,5 +38,12 @@ public class PricingService {
     }
 
     return costPrice.divide(MIN_PRICE_FACTOR, 2, RoundingMode.HALF_UP);
+  }
+
+  public BigDecimal calculateProfit(BigDecimal sellingPrice, BigDecimal costPrice) {
+    if (sellingPrice == null || costPrice == null) {
+      return BigDecimal.ZERO;
+    }
+    return sellingPrice.subtract(costPrice);
   }
 }
