@@ -427,7 +427,7 @@ const WaiterDashboard: React.FC = () => {
         <div className="max-w-6xl mx-auto space-y-10">
 
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <h1 className="text-4xl font-bold text-slate-800">Order Board</h1>
+            <h1 className="text-4xl font-bold text-slate-800">All Orders</h1>
             {readyOrdersCount > 0 && (
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -554,7 +554,7 @@ const WaiterDashboard: React.FC = () => {
                         <button
                           onClick={() => handleAssignOrder(order)}
                           disabled={assigningOrderId === order.id}
-                          className="w-full mt-2 px-4 py-2 bg-violet-600 text-white rounded-xl font-semibold hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          className="w-full mt-2 px-4 py-2 bg-primary text-white rounded-xl font-semibold hover:bg-darkGreen disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           {assigningOrderId === order.id ? "Assigning..." : "Assign to Me"}
                         </button>
@@ -567,7 +567,7 @@ const WaiterDashboard: React.FC = () => {
                             <button
                               onClick={() => handleConfirmOrder(order.id)}
                               disabled={confirmingOrderId === order.id}
-                              className="w-full mt-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="w-full mt-2 px-4 py-2 bg-primary text-white rounded-xl font-semibold hover:bg-darkGreen disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                               {confirmingOrderId === order.id ? "Confirming..." : "Confirm Order"}
                             </button>
