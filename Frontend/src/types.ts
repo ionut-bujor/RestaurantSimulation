@@ -77,7 +77,14 @@ export interface User {
   role: Role;
   firstName: string;
   lastName: string;
+}
 
+export interface Alert {
+  id: number;
+  tableNumber: number;
+  status: 'ACTIVE' | 'RESOLVED';
+  message?: string;
+  createdAt: string;
 }
 
 // Used in customer dashboard to separate orders into tabs
