@@ -1,5 +1,7 @@
 package teamproject.backend.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -94,22 +96,30 @@ public class WaiterDashboardController {
     return ResponseEntity.noContent().build();
   }
 
+  /**
+   * This returns a list of orders that have not been assigned to a waiter.
+   *
+   * @return A response entity containing a list of unassigned orders.
+   */
   @GetMapping("/tables")
   @RequireRole({Role.MANAGER, Role.WAITER})
-  public ResponseEntity<List<CustomerOrderDTO>> getUnassignedOTables(
-      @PathVariable int table_number){
-
+  public ResponseEntity<List<CustomerOrderDTO>> getUnassignedTables() {
     List<CustomerOrderDTO> unassignedOrders = waiterDashboardService.getUnassignedTables();
-
     return ResponseEntity.ok(unassignedOrders);
   }
 
-  @PostMapping("/assign/{order_id}")
+  /**
+   * This assigns an order to the currently logged in waiter.
+   *
+   * @param orderId The id of the order to assign.
+   * @param request The HTTP request containing the session.
+   * @return A response entity with no content.
+   */
+  @PostMapping("/assign/{orderId}")
   @RequireRole({Role.MANAGER, Role.WAITER})
-
-  public ResponseEntity<Void> assignTable(
-      @PathVariable long order_id){
-    waiterDashboardService.assignOrder(order_id);
-    return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+  public ResponseEntity<Void> assignTable(@PathVariable Long orderId, HttpServletRequest request) {
+    HttpSession session = request.getSession(false);
+    waiterDashboardService.assignOrder(orderId, session);
+    return ResponseEntity.ok().build();
   }
 }
