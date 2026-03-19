@@ -23,28 +23,9 @@ const management: React.FC = () => {
 	const [addError, setAddError] = useState("");
 	const [removeError, setRemoveError] = useState("");
 
-	// Issue #101: Margin calculator state
+	// Margin panel states
 	const [costPrice, setCostPrice] = useState("");
 	const [sellingPrice, setSellingPrice] = useState("");
-
-	// Parsed numbers and validity check
-	const parsedCostPrice = Number(costPrice);
-	const parsedSellingPrice = Number(sellingPrice);
-	const hasValidPrices =
-		costPrice !== "" &&
-		sellingPrice !== "" &&
-		!Number.isNaN(parsedCostPrice) &&
-		!Number.isNaN(parsedSellingPrice) &&
-		parsedCostPrice > 0;
-
-	// Calculate minimum selling price and current margin
-	const minimumSellingPrice = hasValidPrices ? parsedCostPrice * 1.6 : 0;
-	const actualMarginPercentage = hasValidPrices
-		? ((parsedSellingPrice - parsedCostPrice) / parsedCostPrice) * 100
-		: 0;
-
-	// New: 60% margin status
-	const meetsSixtyPercentMargin = hasValidPrices && parsedSellingPrice >= minimumSellingPrice;
 
 	(async () => {
 		try {
@@ -64,6 +45,25 @@ const management: React.FC = () => {
 			console.log(err);
 		}
 	})()
+
+	// Margin calculator 
+	const parsedCostPrice = Number(costPrice);
+	const parsedSellingPrice = Number(sellingPrice);
+
+	const hasValidPrices =
+		costPrice !== "" &&
+		sellingPrice !== "" &&
+		!Number.isNaN(parsedCostPrice) &&
+		!Number.isNaN(parsedSellingPrice) &&
+		parsedCostPrice > 0;
+
+	const minimumSellingPrice = hasValidPrices ? parsedCostPrice * 1.6 : 0;
+	const actualMarginPercentage = hasValidPrices
+		? ((parsedSellingPrice - parsedCostPrice) / parsedCostPrice) * 100
+		: 0;
+
+	const meetsSixtyPercentMargin =
+		hasValidPrices && parsedSellingPrice >= minimumSellingPrice;
 
 	const listUsers = () => {
 		return users.map((user: user) => (
@@ -96,7 +96,7 @@ const management: React.FC = () => {
 	return (
 		<main>
 			<ManagementHeader />
-			<div className="flex items-stretch justify-center gap-x-5 p-10 pt-28">
+			<div className="flex items-stretch justify-center gap-x-5 p-10 pt-28 flex-wrap">
 
 				<div id="addPanel" className="flex flex-col justify-between gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
 					<div className="flex flex-col gap-y-5">
@@ -245,7 +245,7 @@ const management: React.FC = () => {
 					</button>
 				</div>
 
-				{/* Issue #101: Margin Panel */}
+				{/* Margin Calculator Panel */}
 				<div id="marginPanel" className="flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
 					<h2 className="text-primary font-bold text-lg tracking-wide text-center">60% Margin Checker</h2>
 
@@ -283,8 +283,8 @@ const management: React.FC = () => {
 						<p className="text-lg font-bold text-darkGreen">{hasValidPrices ? `${actualMarginPercentage.toFixed(2)}%` : "Enter valid prices"}</p>
 
 						<p className="text-sm font-semibold text-primary">Status:</p>
-						<p className={`text-lg font-bold ${hasValidPrices ? (meetsSixtyPercentMargin ? "text-green-600" : "text-red-500") : "text-slate-500"}`}>
-							{hasValidPrices ? (meetsSixtyPercentMargin ? "Meets 60% margin" : "Below 60% margin") : "Waiting for input"}
+						<p className={`text-lg font-bold ${hasValidPrices ? meetsSixtyPercentMargin ? "text-green-600" : "text-red-500" : "text-slate-500"}`}>
+							{hasValidPrices ? meetsSixtyPercentMargin ? "Meets 60% margin" : "Below 60% margin" : "Waiting for input"}
 						</p>
 					</div>
 				</div>
