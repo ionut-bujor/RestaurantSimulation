@@ -10,12 +10,20 @@ export function usePlaceOrder() {
   const submit = async (params: { userId: number; tableNumber: number; cart: CartItem[] }) => {
     setLoading(true);
     setError(null);
+
     try {
       const result = await placeOrder(params);
       setData(result);
       return result;
     } catch (e: any) {
-      setError(e?.message ?? "Failed to place order");
+      const message = String(e?.message ?? "");
+
+      if (message.includes("401") || message.includes("Unauthorized")) {
+        setError("You must be logged in to place an order. Please sign in to continue.");
+      } else {
+        setError(message || "Failed to place order");
+      }
+
       throw e;
     } finally {
       setLoading(false);
