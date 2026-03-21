@@ -11,6 +11,7 @@ import StripeSuccess from './pages/StripeSuccess'
 import StripeCancel from './pages/StripeCancel'
 import Management from './pages/Management'
 import UserManagement from './pages/UserManagement'
+import RestaurantManagement from './pages/RestaurantManagement'
 import { useAuth } from './context/AuthContext'
 
 const App: React.FC = () => {
@@ -45,6 +46,7 @@ const App: React.FC = () => {
         <Route path='/management' element={<Management />} />
         {/* <Route path='/management/restaurant' element={<RestaurantManagement />} /> */}
         <Route path='/management/users' element={<UserManagement />} />
+        <Route path='/management/restaurant' element={<RestaurantManagement />} />
       </Routes>
     </Router>
   );
