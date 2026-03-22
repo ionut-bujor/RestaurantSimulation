@@ -20,6 +20,25 @@ interface order {
 	waiter: number
 }
 
+function statusBadge(status: string) {
+  const styles: Record<string, string> = {
+    PLACED: "bg-yellow-100 text-yellow-800 border-yellow-200",
+    PREPARING: "bg-blue-100 text-blue-800 border-blue-200",
+    READY: "bg-green-100 text-green-800 border-green-200",
+    DELIVERED: "bg-slate-100 text-slate-600 border-slate-200",
+  };
+
+  return (
+    <span
+      className={`inline-block px-2 py-0.5 rounded-full border text-xs font-semibold ${
+        styles[status] ?? "bg-slate-100 text-slate-600 border-slate-200"
+      }`}
+    >
+      {status}
+    </span>
+  );
+}
+
 const RestaurantManagement: React.FC = () => {
 	const navigate = useNavigate();
 	const { user } = useAuth();
@@ -46,7 +65,19 @@ const RestaurantManagement: React.FC = () => {
 	}, []);
 
 	const listOrders = () => {
+        if (orders.length === 0) {
+            return (
+				<div/>
+            );
+        }
 
+		return orders.map((order: order) => (
+			<div className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95">
+				<h2 className="text-center">Order #{order.id}</h2>
+
+				<div className="flex items-center justify-center">{statusBadge(order.status)}</div>
+			</div>
+		))
 	}
 
 	return (
