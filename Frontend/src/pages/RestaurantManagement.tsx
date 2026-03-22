@@ -9,6 +9,15 @@ interface item {
 	menuItemId: number
 }
 
+interface waiter {
+	id: number,
+	email: string,
+	passwordHash: string, //this probably shouldn't be here
+	role: string,
+	firstName: string,
+	lastName: string
+}
+
 interface order {
 	id: number,
 	tableNumber: number,
@@ -17,7 +26,7 @@ interface order {
 	item: item[]
 	totalPrice: number,
 	paid: boolean,
-	waiter: number
+	waiter: waiter
 }
 
 function statusBadge(status: string) {
@@ -39,6 +48,13 @@ function statusBadge(status: string) {
   );
 }
 
+function getWaiterName(waiter: waiter) {
+	if (!waiter) {
+		return "Unassigned";
+	}
+
+	return waiter.firstName + " " + waiter.lastName;
+}
 const RestaurantManagement: React.FC = () => {
 	const navigate = useNavigate();
 	const { user } = useAuth();
@@ -67,14 +83,18 @@ const RestaurantManagement: React.FC = () => {
 	const listOrders = () => {
         if (orders.length === 0) {
             return (
-				<div/>
+			<div className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95">
+				<p className="mt-2 text-slate-400 text-sm font-medium">No orders found.</p>
+			</div>
             );
         }
 
 		return orders.map((order: order) => (
 			<div className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95">
 				<h2 className="text-center">Order #{order.id}</h2>
-
+				<h2 className="text-center text-xs italic">Table {order.tableNumber}</h2>
+				<h2 className="text-center text-xs italic">{getWaiterName(order.waiter)}</h2>
+				<h2 className="text-xs invisible">A</h2>
 				<div className="flex items-center justify-center">{statusBadge(order.status)}</div>
 			</div>
 		))
