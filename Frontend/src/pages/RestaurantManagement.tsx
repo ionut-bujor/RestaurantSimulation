@@ -84,7 +84,7 @@ const RestaurantManagement: React.FC = () => {
         if (orders.length === 0) {
             return (
 			<div className="w-full bg-white text-primary border-primary outline px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:outline-primary transition-all shadow-xl shadow-primary/20 active:scale-95">
-				<p className="mt-2 text-slate-400 text-sm font-medium">No orders found.</p>
+				<p className="text-sm font-medium text-center">No orders found.</p>
 			</div>
             );
         }
