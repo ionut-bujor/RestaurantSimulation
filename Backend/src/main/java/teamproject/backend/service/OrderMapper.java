@@ -33,6 +33,7 @@ public class OrderMapper {
     dto.setStatus(order.getStatus());
     dto.setCreatedAt(order.getCreatedAt());
     dto.setPaid(order.isPaid());
+    dto.setWaiter(order.getWaiter());
 
     List<ItemDTOHelper> itemDtos = order.getItems().stream()
         .map(orderItem -> {

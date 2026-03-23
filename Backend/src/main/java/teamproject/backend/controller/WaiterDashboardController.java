@@ -1,6 +1,9 @@
 package teamproject.backend.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -91,5 +94,46 @@ public class WaiterDashboardController {
   public ResponseEntity<Void> cancelOrder(@PathVariable Long id) {
     waiterDashboardService.cancelOrder(id);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * This returns a list of orders that have not been assigned to a waiter.
+   *
+   * @return A response entity containing a list of unassigned orders.
+   */
+  @GetMapping("/tables")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<List<CustomerOrderDTO>> getUnassignedTables() {
+    List<CustomerOrderDTO> unassignedOrders = waiterDashboardService.getUnassignedTables();
+    return ResponseEntity.ok(unassignedOrders);
+  }
+
+  /**
+   * This assigns an order to the currently logged in waiter.
+   *
+   * @param orderId The id of the order to assign.
+   * @param request The HTTP request containing the session.
+   * @return A response entity with no content.
+   */
+  @PostMapping("/assign/{orderId}")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<Void> assignTable(@PathVariable Long orderId, HttpServletRequest request) {
+    HttpSession session = request.getSession(false);
+    waiterDashboardService.assignOrder(orderId, session);
+    return ResponseEntity.ok().build();
+  }
+
+  /**
+   * This returns all orders assigned to the currently logged in waiter.
+   *
+   * @param request The HTTP request containing the session.
+   * @return A response entity containing a list of orders assigned to the current waiter.
+   */
+  @GetMapping("/myTables")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<List<CustomerOrderDTO>> getMyTables(HttpServletRequest request) {
+    HttpSession session = request.getSession(false);
+    List<CustomerOrderDTO> myTables = waiterDashboardService.getMyTables(session);
+    return ResponseEntity.ok(myTables);
   }
 }

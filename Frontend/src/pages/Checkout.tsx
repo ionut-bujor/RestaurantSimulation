@@ -2,24 +2,39 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCartStore } from "../context/CartContext";
 import { usePlaceOrder } from "../hooks/usePlaceOrder";
+import { useAuth } from "../context/AuthContext";
 
 const Checkout: React.FC = () => {
   const navigate = useNavigate();
   const { cart, totalPrice, clearCart } = useCartStore();
   const { submit, loading, error } = usePlaceOrder();
+  const { user, loading: authLoading } = useAuth();
 
   const [tableNumber, setTableNumber] = useState<string>("");
+  const [authError, setAuthError] = useState(false);
 
-  // TODO: Replace with real logged-in user id once auth is wired
-  const userId = 1;
+  const userId = user?.id ?? null;
 
   const onFinalise = async () => {
+    setAuthError(false);
+
+    if (authLoading) return;
+
+    if (!userId) {
+      setAuthError(true);
+      return;
+    }
+
     const tn = Number(tableNumber);
     if (!Number.isInteger(tn) || tn <= 0) return;
 
-    const res = await submit({ userId, tableNumber: tn, cart });
-    clearCart();
-    navigate("/order-confirmation", { state: { order: res } });
+    try {
+      const res = await submit({ userId, tableNumber: tn, cart });
+      clearCart();
+      navigate("/order-confirmation", { state: { order: res } });
+    } catch {
+      // handled by hook
+    }
   };
 
   const tableOk = Number.isInteger(Number(tableNumber)) && Number(tableNumber) > 0;
@@ -52,7 +67,6 @@ const Checkout: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Left: items */}
             <div className="lg:col-span-2 rounded-2xl border border-slate-100 p-6">
               <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500 mb-6">
                 Order Summary
@@ -80,11 +94,30 @@ const Checkout: React.FC = () => {
               </div>
             </div>
 
-            {/* Right: table + total */}
             <div className="rounded-2xl border border-slate-100 p-6 bg-slate-50">
               <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500 mb-6">
                 Table Number
               </h2>
+
+              {!authLoading && !userId && (
+                <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-sm font-semibold text-amber-800">
+                    You must be logged in to place an order.
+                  </p>
+                  <p className="mt-1 text-sm text-amber-700">
+                    Please sign in to continue with checkout.
+                  </p>
+
+                  <div className="mt-3">
+                    <button
+  onClick={() => navigate("/portal", { state: { from: "/checkout" } })}
+  className="rounded-lg bg-primary px-4 py-2 text-sm font-bold uppercase tracking-widest text-white hover:bg-accent transition-all"
+>
+  Log in
+</button>
+                  </div>
+                </div>
+              )}
 
               <input
                 value={tableNumber}
@@ -99,6 +132,14 @@ const Checkout: React.FC = () => {
                 <p className="text-red-600 text-sm mt-2">Please enter a valid table number.</p>
               )}
 
+              {authError && (
+                <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
+                  <p className="text-sm font-medium text-red-700">
+                    You must be logged in to place an order. Please sign in to continue.
+                  </p>
+                </div>
+              )}
+
               <div className="flex justify-between items-center mt-8 mb-6">
                 <span className="uppercase text-xs font-bold tracking-[0.2em] text-slate-500">
                   Order Total
@@ -111,7 +152,7 @@ const Checkout: React.FC = () => {
               {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
 
               <button
-                disabled={!tableOk || loading}
+                disabled={!tableOk || loading || authLoading}
                 onClick={onFinalise}
                 className="w-full bg-primary text-white py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-xl shadow-primary/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >

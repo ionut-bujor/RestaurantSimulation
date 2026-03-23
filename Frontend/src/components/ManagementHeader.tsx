@@ -26,7 +26,7 @@ const ManagementHeader: React.FC = () => {
               arrow_back
             </span>
             <span className="text-sm font-bold uppercase tracking-wider">
-              management dashboard
+              management portal
             </span>
           </button>
   );

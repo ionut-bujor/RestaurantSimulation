@@ -1,8 +1,12 @@
 package teamproject.backend.service;
 
+import jakarta.servlet.http.HttpSession;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -10,6 +14,7 @@ import teamproject.backend.dto.CustomerOrderDTO;
 import teamproject.backend.model.CustomerOrder;
 import teamproject.backend.model.OrderItem;
 import teamproject.backend.model.OrderStatus;
+import teamproject.backend.model.User;
 import teamproject.backend.repository.CustomerOrderRepository;
 
 /**
@@ -19,6 +24,7 @@ import teamproject.backend.repository.CustomerOrderRepository;
 public class WaiterDashboardService {
   private final CustomerOrderRepository orderRepository;
   private final OrderMapper orderMapper;
+  private final ServiceUser userService;
 
   /**
    * This constructs the waiter dashboard.
@@ -27,9 +33,10 @@ public class WaiterDashboardService {
    * @param orderMapper this maps order objects to orderDTOs.
    */
   public WaiterDashboardService(CustomerOrderRepository orderRepository,
-      OrderMapper orderMapper) {
+      OrderMapper orderMapper, ServiceUser userService) {
     this.orderRepository = orderRepository;
     this.orderMapper = orderMapper;
+    this.userService = userService;
   }
 
   /**
@@ -150,5 +157,48 @@ public class WaiterDashboardService {
       );
     }
     orderRepository.delete(order);
+  }
+
+  /**
+   * This returns a list of orders that have not been assigned to a waiter.
+   *
+   * @return A list of unassigned orders as DTOs.
+   */
+  @Transactional(readOnly = true)
+  public List<CustomerOrderDTO> getUnassignedTables() {
+    return orderRepository.findUnassignedOrders().stream()
+        .map(orderMapper::orderToDto)
+        .collect(Collectors.toList());
+  }
+
+  /**
+   * This assigns an order to the currently logged in waiter.
+   *
+   * @param orderId The id of the order to assign.
+   * @param session The current HTTP session.
+   */
+  @Transactional
+  public void assignOrder(Long orderId, HttpSession session) {
+    CustomerOrder order = orderRepository.findById(orderId).orElseThrow(
+        () -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "The Order number: " + orderId + " cannot be found."
+        ));
+    order.setWaiter(userService.getCurrentUser(session));
+    orderRepository.save(order);
+  }
+
+  /**
+   * This returns all orders assigned to the currently logged in waiter.
+   *
+   * @param session The current HTTP session.
+   * @return A list of orders assigned to the current waiter.
+   */
+  @Transactional(readOnly = true)
+  public List<CustomerOrderDTO> getMyTables(HttpSession session) {
+    User waiter = userService.getCurrentUser(session);
+    return orderRepository.findOrdersByWaiter(waiter).stream()
+        .map(orderMapper::orderToDto)
+        .collect(Collectors.toList());
   }
 }
