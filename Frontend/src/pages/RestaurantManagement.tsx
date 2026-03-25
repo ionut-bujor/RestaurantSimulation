@@ -108,12 +108,18 @@ const RestaurantManagement: React.FC = () => {
 					 <div className="flex flex-col gap-y-5">
 						<h2 className="text-primary font-bold text-lg tracking-wide text-center">Sales</h2>
 					 </div>
+
+					 <p className="font-bold text-primary underline">Revenue:</p>
+                     <p id="revenue" className="font-bold text-darkGreen">£152.25</p>
 				</div>
 
 				<div id="stockPanel" className="flex flex-col justify-between gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
 					 <div className="flex flex-col gap-y-5">
 						<h2 className="text-primary font-bold text-lg tracking-wide text-center">Stock</h2>
 					 </div>
+
+					 <p className="font-bold text-primary underline">Tomatoes:</p>
+                     <p id="revenue" className="font-bold text-darkGreen">75</p>
 				</div>
 
 				<div id="ordersPanel" className="flex flex-col justify-between gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl w-[300px]">
