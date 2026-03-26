@@ -465,7 +465,7 @@ const WaiterDashboard: React.FC = () => {
               <button
                 onClick={() => setActiveTab('orders')}
                 className={`flex-1 sm:flex-none px-6 py-2 rounded-lg font-bold text-sm uppercase tracking-wider transition-all ${activeTab === 'orders'
-                  ? 'bg-white text-primary shadow-sm'
+                  ? 'bg-white text-blue-600 shadow-sm'
                   : 'text-slate-500 hover:text-slate-700'
                   }`}
               >
@@ -474,7 +474,7 @@ const WaiterDashboard: React.FC = () => {
               <button
                 onClick={() => setActiveTab('alerts')}
                 className={`flex-1 sm:flex-none px-6 py-2 rounded-lg font-bold text-sm uppercase tracking-wider transition-all ${activeTab === 'alerts'
-                  ? 'bg-white text-primary shadow-sm'
+                  ? 'bg-white text-blue-600 shadow-sm'
                   : 'text-slate-500 hover:text-slate-700'
                   }`}
               >
@@ -601,7 +601,7 @@ const WaiterDashboard: React.FC = () => {
                             <span className="font-semibold">Paid:</span>{" "}
                             {order.paid ? "Yes" : "No"}
                           </p>
-                          <p className="text-xl font-bold text-primary">
+                          <p className="text-xl font-bold text-blue-600">
                             Total: GBP {order.totalPrice.toFixed(2)}
                           </p>
 
@@ -609,7 +609,7 @@ const WaiterDashboard: React.FC = () => {
                             <button
                               onClick={() => handleAssignOrder(order)}
                               disabled={assigningOrderId === order.id}
-                              className="w-full mt-2 px-4 py-2 bg-violet-600 text-white rounded-xl font-semibold hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="w-full mt-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                               {assigningOrderId === order.id ? "Assigning..." : "Assign to Me"}
                             </button>
