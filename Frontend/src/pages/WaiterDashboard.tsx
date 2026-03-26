@@ -24,14 +24,14 @@ const MAX_READY_TOASTS = 5;
 
 const BASE = "http://localhost:8080/api/v1/waiterDashboard";
 
-// GET /api/v1/waiterDashboard/tables ΓÇö all unassigned orders
+// GET /api/v1/waiterDashboard/tables — all unassigned orders
 async function fetchUnassignedOrders(): Promise<CustomerOrderDTO[]> {
   const res = await fetch(`${BASE}/tables`, { method: "GET", credentials: "include" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
-// GET /api/v1/waiterDashboard/myTables ΓÇö orders assigned to the logged-in waiter
+// GET /api/v1/waiterDashboard/myTables — orders assigned to the logged-in waiter
 async function fetchMyOrders(): Promise<CustomerOrderDTO[]> {
   const res = await fetch(`${BASE}/myTables`, { method: "GET", credentials: "include" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -84,7 +84,7 @@ const WaiterDashboard: React.FC = () => {
   const toastTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const previousOrderStatusRef = useRef<Record<number, string>>({});
 
-  // All orders for display ΓÇö my assigned orders + unassigned ones not already in myOrders
+  // All orders for display — my assigned orders + unassigned ones not already in myOrders
   const allOrders = [
     ...myOrders,
     ...unassignedOrders.filter((u) => !myOrders.some((m) => m.id === u.id)),
@@ -424,7 +424,7 @@ const WaiterDashboard: React.FC = () => {
 
   const readyOrdersCount = myOrders.filter((o) => o.status === "READY").length;
 
-  // Group all orders by table for display ΓÇö all unassigned orders + assigned orders
+  // Group all orders by table for display — all unassigned orders + assigned orders
   const ordersByTable = allOrders.reduce<Record<number, CustomerOrderDTO[]>>((acc, order) => {
     const t = order.tableNumber;
     if (!acc[t]) acc[t] = [];
