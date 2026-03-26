@@ -1,96 +1,96 @@
 import { suite, expect } from '../assertions';
-import type { MenuItem } from '../../types';
+import { menuService } from '../../services/menuService';
+import { apiClient } from '../../api/apiClient';
+import { MOCK_MENU_ITEMS } from '../../mockData';
+
+const originalGet = apiClient.get;
+const originalPost = apiClient.post;
+const originalPut = apiClient.put;
+const originalDelete = apiClient.delete;
 
 suite.describe('Menu Service Tests', () => {
-  
-  suite.it('should transform backend DTO to domain model', () => {
-    // Test: DTO transformation
-    const backendItem = {
-      id: 1,
-      item_name: 'Taco',
-      item_price: 12.99,
-      item_description: 'Delicious taco',
-      item_picture_url: 'https://example.com/taco.jpg',
-      menu_type_name: 'Mains'
-    };
-    
-    // Simulated transformation
-    const domainItem = {
-      id: String(backendItem.id),
-      name: backendItem.item_name,
-      price: backendItem.item_price,
-      description: backendItem.item_description,
-      image: backendItem.item_picture_url
-    };
-    
-    expect(domainItem.id).toBe('1');
-    expect(domainItem.name).toBe('Taco');
-    expect(domainItem.price).toBe(12.99);
-  });
+  suite.it('fetchMenuItems should map backend dto into domain model', async () => {
+    (apiClient as any).get = async () => ([
+      {
+        id: 1,
+        title: 'Taco',
+        price_usd: 12.99,
+        desc: 'Delicious taco',
+        img: 'https://example.com/taco.jpg',
+        cat: 'Classic Mains',
+        dietary_flags: ['SPICY'],
+        allergen_list: ['DAIRY'],
+      },
+    ]);
 
-  suite.it('should handle missing optional fields', () => {
-    // Test: Optional fields default to safe values
-    const minimalDTO = {
-      id: 1,
-      item_name: 'Taco'
-    };
-    
-    const defaults = {
-      id: String(minimalDTO.id),
-      name: minimalDTO.item_name,
-      price: 0,
-      description: '',
-      image: ''
-    };
-    
-    expect(defaults.price).toBe(0);
-    expect(defaults.description).toBe('');
-  });
+    const result = await menuService.fetchMenuItems();
 
-  suite.it('should preserve item group hierarchy', () => {
-    // Test: Group field preservation
-    const dtoWithGroup = {
-      id: 5,
-      item_name: 'Al Pastor',
-      item_group_name: 'Tacos Portfolio'
-    };
-    
-    const transformed = {
-      id: String(dtoWithGroup.id),
-      name: dtoWithGroup.item_name,
-      group: dtoWithGroup.item_group_name
-    };
-    
-    expect(transformed.group).toBe('Tacos Portfolio');
-  });
-
-  suite.it('should fallback to mock data on API error', async () => {
-    // Test: Error handling returns fallback
-    const mockData = [
-      { id: '1', name: 'Taco', price: 12.99 }
-    ];
-    
-    // Simulate API error
-    let apiError = true;
-    const result = apiError ? mockData : [];
-    
     expect(result.length).toBe(1);
+    expect(result[0].id).toBe('1');
     expect(result[0].name).toBe('Taco');
+    expect(result[0].price).toBe(12.99);
+    expect(result[0].tags).toInclude('Spicy');
+    expect(result[0].allergens).toInclude('Dairy');
   });
 
-  suite.it('should handle empty response array', () => {
-    // Test: Empty array from backend
-    const emptyResponse: MenuItem[] = [];
-    expect(emptyResponse.length).toBe(0);
+  suite.it('fetchMenuItems should return mock menu when backend returns empty list', async () => {
+    (apiClient as any).get = async () => [];
+
+    const result = await menuService.fetchMenuItems();
+    expect(result.length).toBe(MOCK_MENU_ITEMS.length);
+    expect(result[0].name).toBe(MOCK_MENU_ITEMS[0].name);
   });
 
-  suite.it('should validate price is non-negative', () => {
-    // Test: Price validation
-    const priceValidation = (price: number) => Math.max(0, price);
-    
-    expect(priceValidation(12.99)).toBe(12.99);
-    expect(priceValidation(-5)).toBe(0);
-    expect(priceValidation(0)).toBe(0);
+  suite.it('fetchMenuItems should return mock menu when api throws', async () => {
+    (apiClient as any).get = async () => {
+      throw new Error('backend down');
+    };
+
+    const result = await menuService.fetchMenuItems();
+    expect(result.length).toBe(MOCK_MENU_ITEMS.length);
+  });
+
+  suite.it('addMenuItem should call apiClient.post with expected endpoint', async () => {
+    let capturedPath = '';
+    let capturedBody: any = null;
+    (apiClient as any).post = async (path: string, body: unknown) => {
+      capturedPath = path;
+      capturedBody = body;
+      return { id: 9, ...body };
+    };
+
+    await menuService.addMenuItem({
+      title: 'A',
+      price_usd: 10,
+      desc: 'B',
+      img: 'C',
+      cat: 'Classic Mains',
+    });
+
+    expect(capturedPath).toBe('/api/v1/menu/item');
+    expect(capturedBody.title).toBe('A');
+  });
+
+  suite.it('updateMenuItem should call apiClient.put with id in endpoint', async () => {
+    let capturedPath = '';
+    (apiClient as any).put = async (path: string, body: unknown) => {
+      capturedPath = path;
+      return { id: 22, ...body };
+    };
+
+    await menuService.updateMenuItem(22, { title: 'Updated' });
+    expect(capturedPath).toBe('/api/v1/menu/item/22');
+  });
+
+  suite.it('deleteMenuItem should call apiClient.delete with id in endpoint', async () => {
+    let capturedPath = '';
+    (apiClient as any).delete = async (path: string) => {
+      capturedPath = path;
+      return { id: 30 };
+    };
+
+    await menuService.deleteMenuItem(30);
+    expect(capturedPath).toBe('/api/v1/menu/item/30');
   });
 });
 
@@ -115,5 +115,9 @@ suite.describe('Menu Service Tests', () => {
     });
   });
 
+  (apiClient as any).get = originalGet;
+  (apiClient as any).post = originalPost;
+  (apiClient as any).put = originalPut;
+  (apiClient as any).delete = originalDelete;
   console.log(`\n${passedTests}/${totalTests} tests passed\n`);
 })();
