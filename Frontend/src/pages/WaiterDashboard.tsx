@@ -14,6 +14,7 @@ import {
 } from "../services/orderservice";
 import { CustomerOrderDTO, ItemDTOHelper, Alert } from "../types";
 import { findNewlyReadyOrderIds } from "../lib/orderReadyTransitions";
+import useNow from "../hooks/useNow.ts";
 
 const DELIVERED_REMOVE_DELAY_MS = 4000;
 const POLL_INTERVAL_MS = 5000;
@@ -42,6 +43,12 @@ async function assignOrder(orderId: number): Promise<void> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
+// POST /api/v1/waiterDashboard/unassign/{orderId}
+async function unassignOrder(orderId: number): Promise<void> {
+  const res = await fetch(`${BASE}/unassign/${orderId}`, { method: "POST", credentials: "include" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
 const WaiterDashboard: React.FC = () => {
   const { isWaiter } = useAuth();
 
@@ -54,6 +61,7 @@ const WaiterDashboard: React.FC = () => {
   const [confirmingOrderId, setConfirmingOrderId] = useState<number | null>(null);
   const [deliveringOrderId, setDeliveringOrderId] = useState<number | null>(null);
   const [assigningOrderId, setAssigningOrderId] = useState<number | null>(null);
+  const [unassigningOrderId, setUnassigningOrderId] = useState<number | null>(null);
   const [editingItemMap, setEditingItemMap] = useState<Record<string, boolean>>({});
   const [readyNotifications, setReadyNotifications] = useState<ReadyNotification[]>([]);
 
@@ -62,6 +70,9 @@ const WaiterDashboard: React.FC = () => {
   const pollingRequestInFlightRef = useRef(false);
   const toastTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const previousOrderStatusRef = useRef<Record<number, string>>({});
+
+  const now = useNow();
+
 
   // All orders for display — my assigned orders + unassigned ones not already in myOrders
   const allOrders = [
@@ -216,13 +227,17 @@ const WaiterDashboard: React.FC = () => {
 
   const isMyOrder = (orderId: number) => myOrders.some((o) => o.id === orderId);
 
-  const getElapsedTime = (createdAt: string): string => {
-    const diffMs = Date.now() - new Date(createdAt).getTime();
-    const minutes = Math.floor(diffMs / 60000);
-    const hours = Math.floor(minutes / 60);
-    if (hours > 0) return `${hours}h ${minutes % 60}m`;
-    return `${minutes}m`;
-  };
+  const getElapsedTime = (createdAt: string, now: number): string => {
+    const diffMs = now - new Date(createdAt).getTime();
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`;
+    if (minutes > 0) return `${minutes}m ${seconds}s`;
+    return `${seconds}s`;
+};
 
   const statusBadge = (status: string) => {
     const styles: Record<string, string> = {
@@ -256,6 +271,24 @@ const WaiterDashboard: React.FC = () => {
       setError("Could not assign order. Please try again.");
     } finally {
       setAssigningOrderId(null);
+    }
+  };
+
+  const handleUnassignOrder = async (orderId: number) => {
+    setUnassigningOrderId(orderId);
+    setError(null);
+    try {
+      await unassignOrder(orderId);
+      const [unassigned, mine] = await Promise.all([
+        fetchUnassignedOrders(),
+        fetchMyOrders(),
+      ]);
+      setUnassignedOrders(unassigned);
+      setMyOrders(mine);
+    } catch {
+      setError("Could not unassign order. Please try again.");
+    } finally {
+      setUnassigningOrderId(null);
     }
   };
 
@@ -424,10 +457,10 @@ const WaiterDashboard: React.FC = () => {
       />
 
       <main className="flex-grow pt-28 px-6">
-        <div className="max-w-6xl mx-auto space-y-10">
+        <div className="max-w-6xl mx-auto space-y-10 pb-20">
 
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <h1 className="text-4xl font-bold text-slate-800">Order Board</h1>
+          <div className="flex items-center flex-wrap gap-3">
+            <h1 className="text-4xl font-bold text-slate-800">All Orders</h1>
             {readyOrdersCount > 0 && (
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -464,14 +497,14 @@ const WaiterDashboard: React.FC = () => {
                     key={order.id}
                     className={`grid md:grid-cols-2 gap-8 items-start border rounded-2xl p-6 shadow-sm ${
                       mine
-                        ? "border-slate-200 bg-white"
+                        ? "border-slate-200 bg-slate-50"
                         : "border-dashed border-slate-300 bg-slate-50/50"
                     }`}
                   >
                     <div className="space-y-4">
                       {!mine && (
-                        <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 px-3 py-1 text-xs font-semibold text-red-700">
+                          <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
                           Unassigned
                         </div>
                       )}
@@ -534,8 +567,8 @@ const WaiterDashboard: React.FC = () => {
                         {statusBadge(order.status)}
                       </div>
                       <p className="text-slate-700">
-                        <span className="font-semibold">Time in Progress:</span>{" "}
-                        {order.createdAt ? getElapsedTime(order.createdAt) : "N/A"}
+                        <span className="font-semibold">Time Since Placed:</span>{" "}
+                        {order.createdAt ? getElapsedTime(order.createdAt, now) : "N/A"}
                       </p>
                       <p className="text-slate-700">
                         <span className="font-semibold">Created:</span>{" "}
@@ -554,7 +587,7 @@ const WaiterDashboard: React.FC = () => {
                         <button
                           onClick={() => handleAssignOrder(order)}
                           disabled={assigningOrderId === order.id}
-                          className="w-full mt-2 px-4 py-2 bg-violet-600 text-white rounded-xl font-semibold hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          className="w-full mt-2 px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           {assigningOrderId === order.id ? "Assigning..." : "Assign to Me"}
                         </button>
@@ -567,7 +600,7 @@ const WaiterDashboard: React.FC = () => {
                             <button
                               onClick={() => handleConfirmOrder(order.id)}
                               disabled={confirmingOrderId === order.id}
-                              className="w-full mt-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="w-full mt-2 px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                               {confirmingOrderId === order.id ? "Confirming..." : "Confirm Order"}
                             </button>
@@ -592,6 +625,14 @@ const WaiterDashboard: React.FC = () => {
                               {cancellingOrderId === order.id ? "Cancelling..." : "Cancel Order"}
                             </button>
                           )}
+
+                          <button
+                            onClick={() => handleUnassignOrder(order.id)}
+                            disabled={unassigningOrderId === order.id}
+                            className="w-full mt-2 px-4 py-2 bg-slate-200 text-slate-600 rounded-xl font-semibold hover:bg-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          >
+                            {unassigningOrderId === order.id ? "Unassigning..." : "Unassign"}
+                          </button>
                         </>
                       )}
                     </div>

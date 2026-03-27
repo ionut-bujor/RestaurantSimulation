@@ -3,7 +3,6 @@ package teamproject.backend.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,12 +63,10 @@ public class WaiterDashboardController {
    */
   @PostMapping("/orders/{orderId}/items/{menuItemId}")
   @RequireRole({Role.MANAGER, Role.WAITER})
-  public ResponseEntity<CustomerOrderDTO> updateOrder(
-          @PathVariable Long orderId,
-          @PathVariable Long menuItemId,
-          @RequestBody UpdateOrderItemDTO body) {
-    CustomerOrderDTO updated = waiterDashboardService.updateOrder(orderId, 
-        menuItemId, body.getQuantityDelta());
+  public ResponseEntity<CustomerOrderDTO> updateOrder(@PathVariable Long orderId,
+      @PathVariable Long menuItemId, @RequestBody UpdateOrderItemDTO body) {
+    CustomerOrderDTO updated =
+        waiterDashboardService.updateOrder(orderId, menuItemId, body.getQuantityDelta());
     return ResponseEntity.ok(updated);
   }
 
@@ -135,5 +132,15 @@ public class WaiterDashboardController {
     HttpSession session = request.getSession(false);
     List<CustomerOrderDTO> myTables = waiterDashboardService.getMyTables(session);
     return ResponseEntity.ok(myTables);
+  }
+
+  /*
+   * This unassigns an order from the currently logged in waiter.
+   */
+  @PostMapping("/unassign/{orderId}")
+  @RequireRole({Role.MANAGER, Role.WAITER})
+  public ResponseEntity<Void> unassignTable(@PathVariable Long orderId) {
+    waiterDashboardService.unassignOrder(orderId);
+    return ResponseEntity.ok().build();
   }
 }

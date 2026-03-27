@@ -42,7 +42,7 @@ function getUrgency(createdAt: string) {
 
   return {
     label: "On Time",
-    card: "border-slate-100 bg-white",
+    card: "border-slate-200 bg-slate-50",
     badge: "bg-green-100 text-green-700 border-green-200",
     time: "text-slate-700",
   };
@@ -139,7 +139,7 @@ const KitchenDashboard: React.FC = () => {
       <CustomerDashboardHeader />
 
       <main className="flex-grow pt-28 px-6">
-        <div className="max-w-6xl mx-auto space-y-8">
+        <div className="max-w-6xl mx-auto space-y-8 pb-20">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <h1 className="text-4xl font-bold text-slate-800">
@@ -267,7 +267,7 @@ const KitchenDashboard: React.FC = () => {
                           <button
                             onClick={() => handleMarkReady(order.id)}
                             disabled={actionOrderId === order.id}
-                            className="w-full px-4 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="w-full px-4 py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                           >
                             {actionOrderId === order.id
                               ? "Updating..."

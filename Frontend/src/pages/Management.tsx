@@ -8,7 +8,6 @@ const Management: React.FC = () => {
 
   return (
     <main>
-      <ManagementHeader />
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col gap-y-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-2xl">
           <div className="text-center">
