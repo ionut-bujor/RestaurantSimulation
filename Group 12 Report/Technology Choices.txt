@@ -1,0 +1,17 @@
+For this Project we used the following technologies:
+
+Frontend: 
+- React 19
+- TypeScript
+- React Router
+- Vite
+
+Backend:
+- Java 17
+- Spring Boot (Spring Web, Spring Data JPA/REST, Spring Security, Spring Validation)
+- Stripe Java SDK
+
+Database:
+- PostgreSQL 16
+- PostgreSQL JDBC driver
+- SQL initialization scripts
