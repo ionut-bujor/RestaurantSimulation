@@ -1,63 +1,111 @@
 import { suite, expect } from '../assertions';
+import { apiClient } from '../../api/apiClient';
+
+type FetchCall = {
+  url: string;
+  init?: RequestInit;
+};
+
+const originalFetch = globalThis.fetch;
 
 suite.describe('API Client Tests', () => {
-  
-  suite.it('should construct correct base URL', () => {
-    // Test: Base URL formation
-    const baseUrl = 'http://localhost:3000/api';
-    expect(baseUrl).toBe('http://localhost:3000/api');
+  suite.it('GET should include credentials and return parsed JSON', async () => {
+    const calls: FetchCall[] = [];
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      return {
+        ok: true,
+        json: async () => ({ ok: true, items: [1, 2] }),
+      } as Response;
+    }) as typeof fetch;
+
+    const result = await apiClient.get<{ ok: boolean; items: number[] }>('/api/v1/menu');
+
+    expect(result.ok).toBe(true);
+    expect(result.items.length).toBe(2);
+    expect(calls.length).toBe(1);
+    expect(calls[0].url).toBe('/api/v1/menu');
+    expect((calls[0].init?.credentials as string) || '').toBe('include');
   });
 
-  suite.it('should append path to base URL correctly', () => {
-    // Test: Path concatenation
-    const baseUrl = 'http://localhost:3000/api';
-    const path = '/v1/menu';
-    const fullUrl = `${baseUrl}${path}`;
-    
-    expect(fullUrl).toBe('http://localhost:3000/api/v1/menu');
+  suite.it('GET should return mockData when fetch throws', async () => {
+    globalThis.fetch = (async () => {
+      throw new Error('network down');
+    }) as typeof fetch;
+
+    const fallback = { items: [{ id: 1 }] };
+    const result = await apiClient.get('/api/v1/menu', { mockData: fallback });
+    expect(result).toEqual(fallback);
   });
 
-  suite.it('should handle leading slash in path', () => {
-    // Test: Normalize paths
-    const baseUrl = 'http://localhost:3000/api';
-    const path1 = '/v1/menu';
-    const path2 = 'v1/menu';
-    
-    const url1 = `${baseUrl}${path1.startsWith('/') ? path1 : '/' + path1}`;
-    const url2 = `${baseUrl}${path2.startsWith('/') ? path2 : '/' + path2}`;
-    
-    expect(url1).toBe('http://localhost:3000/api/v1/menu');
-    expect(url2).toBe('http://localhost:3000/api/v1/menu');
+  suite.it('POST should send JSON body and credentials', async () => {
+    const calls: FetchCall[] = [];
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      return {
+        ok: true,
+        json: async () => ({ id: 10 }),
+      } as Response;
+    }) as typeof fetch;
+
+    const payload = { title: 'Dish', price_usd: 9.5 };
+    const result = await apiClient.post<{ id: number }>('/api/v1/menu/item', payload);
+
+    expect(result.id).toBe(10);
+    expect(calls.length).toBe(1);
+    expect(calls[0].url).toBe('/api/v1/menu/item');
+    expect((calls[0].init?.method as string) || '').toBe('POST');
+    expect((calls[0].init?.credentials as string) || '').toBe('include');
+    expect((calls[0].init?.headers as Record<string, string>)['Content-Type']).toBe('application/json');
+    expect(calls[0].init?.body as string).toBe(JSON.stringify(payload));
   });
 
-  suite.it('should return mock data when backend unavailable', () => {
-    // Test: Fallback mechanism
-    const mockResponse = { items: [{ id: 1, name: 'Taco' }] };
-    const backendAvailable = false;
-    
-    const result = backendAvailable ? null : mockResponse;
-    expect(result).toEqual(mockResponse);
-  });
+  suite.it('PUT should throw response text on non-ok response', async () => {
+    globalThis.fetch = (async () => {
+      return {
+        ok: false,
+        text: async () => 'Validation failed',
+      } as Response;
+    }) as typeof fetch;
 
-  suite.it('should handle JSON parsing errors gracefully', () => {
-    // Test: Invalid JSON handling
-    const invalidJson = '{invalid json}';
-    let parseError = false;
-    
+    let thrown = '';
     try {
-      JSON.parse(invalidJson);
-    } catch {
-      parseError = true;
+      await apiClient.put('/api/v1/menu/item/5', { title: '' });
+    } catch (e: any) {
+      thrown = String(e?.message || '');
     }
-    
-    expect(parseError).toBe(true);
+
+    expect(thrown).toBe('Validation failed');
+  });
+
+  suite.it('DELETE should include method and throw on non-ok', async () => {
+    const calls: FetchCall[] = [];
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      return {
+        ok: false,
+        text: async () => 'Delete failed',
+      } as Response;
+    }) as typeof fetch;
+
+    let thrown = '';
+    try {
+      await apiClient.delete('/api/v1/menu/item/7');
+    } catch (e: any) {
+      thrown = String(e?.message || '');
+    }
+
+    expect(calls.length).toBe(1);
+    expect((calls[0].init?.method as string) || '').toBe('DELETE');
+    expect((calls[0].init?.credentials as string) || '').toBe('include');
+    expect(thrown).toBe('Delete failed');
   });
 });
 
 (async () => {
   console.log('Running API Client Tests...\n');
   const results = await suite.run();
-  
+
   let totalTests = 0;
   let passedTests = 0;
 
@@ -75,5 +123,6 @@ suite.describe('API Client Tests', () => {
     });
   });
 
+  globalThis.fetch = originalFetch;
   console.log(`\n${passedTests}/${totalTests} tests passed\n`);
 })();
