@@ -3,3 +3,9 @@ Artificial intelligence tools were used to support development, understanding, a
 AI was specifically used for:
 -  Understanding existing parts of the codebase, such as services, controllers, and data models written by different team members in order to expand on features.
 -  Interpreting lecture slides and coursework requirements, and relating them to practical implementation within the project.
+-  Researching implementation approaches for certain features, notably used for secure payment confirmation using Stripe webhooks.
+-  Exploring best practices for backend design, including update handling, validation, and request processing.
+-  Generating small code examples or scaffolding that were then reviewed, adapted, and integrated manually, example creating the controller code in order to update orders when they're placed.
+-  Debugging support, including identifying potential causes of errors and suggesting fixes.
+-  Clarifying framework-specific behaviour (Spring Boot, React, security configuration, etc.).
+-  Improving consistency in structure and organisation of components across the project.
