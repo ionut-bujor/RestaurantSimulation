@@ -1,6 +1,4 @@
-Artificial intelligence tools were used to support development, understanding, and implementation of features.
-
-AI was specifically used for:
+AI tools was used to support development, understanding, and implementation of features. Lists of usages are:
 -  Understanding existing parts of the codebase, such as services, controllers, and data models written by different team members in order to expand on features.
 -  Interpreting lecture slides and coursework requirements, and relating them to practical implementation within the project.
 -  Researching implementation approaches for certain features, notably used for secure payment confirmation using Stripe webhooks.
