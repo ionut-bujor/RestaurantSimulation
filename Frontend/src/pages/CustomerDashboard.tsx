@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Footer from "../components/Footer";
-import { CustomerOrderDTO, ItemDTOHelper, MenuItem } from '../types';
+import { CustomerOrderDTO, ItemDTOHelper, MenuItem, Alert } from '../types';
 import CustomerDashboardHeader from "../components/CustomerDashboardHeader";
 import { Tab } from '../types';
 import { menuService } from "../services/menuService";
@@ -16,6 +16,34 @@ const CustomerDashboard: React.FC = () => {
   const [isAddItemOpen, setIsAddItemOpen] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [targetOrderId, setTargetOrderId] = useState<number | null>(null);
+
+  // Alert system for calling waiter
+  const [alerts, setAlerts] = useState<Alert[]>(() => {
+    const saved = localStorage.getItem('waiterAlerts');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to read alerts from storage", e);
+      }
+    }
+    return [];
+  });
+
+  // Sync alerts between tabs
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'waiterAlerts') {
+        try {
+          setAlerts(e.newValue ? JSON.parse(e.newValue) : []);
+        } catch (err) {
+          console.error("Sync error in Customer Dashboard", err);
+        }
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
 
   const fetchDashboard = () => {
     setLoading(true);
@@ -187,6 +215,39 @@ const CustomerDashboard: React.FC = () => {
     }
   };
 
+  const handleCallWaiter = (tableNumber: number) => {
+    // Read existing alerts
+    const saved = localStorage.getItem('waiterAlerts');
+    let currentAlerts: Alert[] = [];
+    if (saved) {
+      try {
+        currentAlerts = JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to read alerts", e);
+      }
+    }
+
+    // Prevent spamming: only add if no ACTIVE alert exists for this table
+    const hasActive = currentAlerts.some(a => a.tableNumber === tableNumber && a.status === 'ACTIVE');
+    if (hasActive) return;
+
+    // Create fresh new alert
+    const newAlert: Alert = {
+      id: Date.now(),
+      tableNumber: tableNumber,
+      message: `Need assistance at Table ${tableNumber}.`,
+      status: 'ACTIVE',
+      createdAt: new Date().toISOString(),
+    };
+
+    // Update localStorage
+    const updatedAlerts = [newAlert, ...currentAlerts];
+    localStorage.setItem('waiterAlerts', JSON.stringify(updatedAlerts));
+
+    // Update local state
+    setAlerts(updatedAlerts);
+  };
+
   if (loading) return <div className="p-6">Loading...</div>;
   if (error) return <div className="p-6 text-red-600">{error}</div>;
 
@@ -212,8 +273,8 @@ const CustomerDashboard: React.FC = () => {
     const color = allPaid
       ? "text-green-600 bg-green-50 border-green-200"
       : somePaid
-      ? "text-yellow-600 bg-yellow-50 border-yellow-200"
-      : "text-red-600 bg-red-50 border-red-200";
+        ? "text-yellow-600 bg-yellow-50 border-yellow-200"
+        : "text-red-600 bg-red-50 border-red-200";
 
     return (
       <div className={`inline-block px-4 py-1.5 rounded-full border text-sm font-semibold ${color}`}>
@@ -249,11 +310,10 @@ const CustomerDashboard: React.FC = () => {
             <div className="flex justify-end">
               <button
                 onClick={() => setEditingTableNumber(isEditing ? null : tableNumber)}
-                className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition ${
-                  isEditing
+                className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition ${isEditing
                     ? "bg-slate-800 text-white border-slate-800"
                     : "bg-white text-slate-600 border-slate-300 hover:border-slate-500 hover:text-slate-800"
-                }`}
+                  }`}
               >
                 {isEditing ? "Done" : "Edit Order"}
               </button>
@@ -352,9 +412,22 @@ const CustomerDashboard: React.FC = () => {
 
           {!isPast && (
             <>
-              <button className="w-full bg-primary hover:bg-darkGreen text-white py-4 rounded-2xl text-lg font-semibold tracking-wide transition shadow-xl active:scale-95">
-                Call A Waiter
-              </button>
+              {alerts.some(a => a.tableNumber === Number(tableNumber) && a.status === 'ACTIVE') ? (
+                <button
+                  disabled
+                  className="w-full bg-slate-100 text-slate-500 py-4 rounded-2xl text-lg font-semibold tracking-wide transition shadow-sm cursor-not-allowed flex items-center justify-center gap-3"
+                >
+                  <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                  Waiter Notified
+                </button>
+              ) : (
+                <button
+                  onClick={() => handleCallWaiter(Number(tableNumber))}
+                  className="w-full bg-primary hover:bg-darkGreen text-white py-4 rounded-2xl text-lg font-semibold tracking-wide transition shadow-xl active:scale-95"
+                >
+                  Call A Waiter
+                </button>
+              )}
 
               {!allPaid && (
                 <button
@@ -384,34 +457,30 @@ const CustomerDashboard: React.FC = () => {
           <div className="flex gap-2 border-b border-slate-200">
             <button
               onClick={() => setActiveTab("current")}
-              className={`px-6 py-3 text-sm font-bold uppercase tracking-widest transition rounded-t-lg ${
-                activeTab === "current"
+              className={`px-6 py-3 text-sm font-bold uppercase tracking-widest transition rounded-t-lg ${activeTab === "current"
                   ? "bg-primary text-white"
                   : "text-slate-500 hover:text-slate-800"
-              }`}
+                }`}
             >
               Current Orders
               {currentOrders.length > 0 && (
-                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-                  activeTab === "current" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
-                }`}>
+                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeTab === "current" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                  }`}>
                   {Object.keys(groupedCurrent).length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab("past")}
-              className={`px-6 py-3 text-sm font-bold uppercase tracking-widest transition rounded-t-lg ${
-                activeTab === "past"
+              className={`px-6 py-3 text-sm font-bold uppercase tracking-widest transition rounded-t-lg ${activeTab === "past"
                   ? "bg-primary text-white"
                   : "text-slate-500 hover:text-slate-800"
-              }`}
+                }`}
             >
               Past Orders
               {pastOrders.length > 0 && (
-                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-                  activeTab === "past" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
-                }`}>
+                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeTab === "past" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                  }`}>
                   {Object.keys(groupedPast).length}
                 </span>
               )}
