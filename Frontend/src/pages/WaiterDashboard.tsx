@@ -67,7 +67,7 @@ const WaiterDashboard: React.FC = () => {
       try {
         return JSON.parse(saved);
       } catch (e) {
-        console.error("Failed to parse alerts from localStorage", e);
+        console.error("Failed to read alerts from storage", e);
       }
     }
     return [];
@@ -77,6 +77,21 @@ const WaiterDashboard: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('waiterAlerts', JSON.stringify(alerts));
   }, [alerts]);
+
+  // Sync alerts between tabs
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'waiterAlerts') {
+        try {
+          setAlerts(e.newValue ? JSON.parse(e.newValue) : []);
+        } catch (err) {
+          console.error("Sync error in Waiter Dashboard", err);
+        }
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
 
   const deliveryTimersRef = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -193,7 +208,7 @@ const WaiterDashboard: React.FC = () => {
       if (pollingRequestInFlightRef.current) return;
       pollingRequestInFlightRef.current = true;
       refreshAllOrders(true)
-        .catch(() => {})
+        .catch(() => { })
         .finally(() => {
           pollingRequestInFlightRef.current = false;
         });
@@ -516,11 +531,10 @@ const WaiterDashboard: React.FC = () => {
                     return (
                       <div
                         key={order.id}
-                        className={`grid md:grid-cols-2 gap-8 items-start border rounded-2xl p-6 shadow-sm ${
-                          mine
-                            ? "border-slate-200 bg-white"
-                            : "border-dashed border-slate-300 bg-slate-50/50"
-                        }`}
+                        className={`grid md:grid-cols-2 gap-8 items-start border rounded-2xl p-6 shadow-sm ${mine
+                          ? "border-slate-200 bg-white"
+                          : "border-dashed border-slate-300 bg-slate-50/50"
+                          }`}
                       >
                         <div className="space-y-4">
                           {!mine && (
