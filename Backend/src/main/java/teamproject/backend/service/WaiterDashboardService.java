@@ -1,12 +1,9 @@
 package teamproject.backend.service;
 
 import jakarta.servlet.http.HttpSession;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,6 +22,7 @@ public class WaiterDashboardService {
   private final CustomerOrderRepository orderRepository;
   private final OrderMapper orderMapper;
   private final ServiceUser userService;
+  private final OrderService orderService;
 
   /**
    * This constructs the waiter dashboard.
@@ -33,10 +31,13 @@ public class WaiterDashboardService {
    * @param orderMapper this maps order objects to orderDTOs.
    */
   public WaiterDashboardService(CustomerOrderRepository orderRepository,
-      OrderMapper orderMapper, ServiceUser userService) {
+      OrderMapper orderMapper, 
+      ServiceUser userService,
+      OrderService orderService) {
     this.orderRepository = orderRepository;
     this.orderMapper = orderMapper;
     this.userService = userService;
+    this.orderService = orderService;
   }
 
   /**
@@ -60,11 +61,7 @@ public class WaiterDashboardService {
    */
   @Transactional
   public CustomerOrderDTO confirmOrder(Long id) {
-    CustomerOrder order = orderRepository.findById(id).orElseThrow(
-        () -> new ResponseStatusException(
-        HttpStatus.NOT_FOUND,
-        "The Order number: " + id + " cannot be found."
-      ));
+    CustomerOrder order = orderService.getValidCustomerOrder(id);
     if (order.getStatus() != OrderStatus.PLACED) {
       throw new ResponseStatusException(
       HttpStatus.CONFLICT,
@@ -86,11 +83,7 @@ public class WaiterDashboardService {
    */
   @Transactional
   public CustomerOrderDTO updateOrder(Long orderId, Long menuItemId, int quantityDelta) {
-    CustomerOrder order = orderRepository.findById(orderId).orElseThrow(
-        () -> new ResponseStatusException(
-        HttpStatus.NOT_FOUND,
-        "The Order number: " + orderId + " cannot be found."
-      ));
+    CustomerOrder order = orderService.getValidCustomerOrder(orderId);
     if (order.getStatus() != OrderStatus.PLACED) {
       throw new ResponseStatusException(
         HttpStatus.CONFLICT,
@@ -122,11 +115,7 @@ public class WaiterDashboardService {
    */
   @Transactional
   public CustomerOrderDTO deliverOrder(Long id) {
-    CustomerOrder order = orderRepository.findById(id).orElseThrow(
-        () -> new ResponseStatusException(
-        HttpStatus.NOT_FOUND,
-        "The Order number: " + id + " cannot be found."
-      ));
+    CustomerOrder order = orderService.getValidCustomerOrder(id);
     if (order.getStatus() != OrderStatus.READY) {
       throw new ResponseStatusException(
         HttpStatus.CONFLICT,
@@ -145,11 +134,7 @@ public class WaiterDashboardService {
    */
   @Transactional
   public void cancelOrder(Long id) {
-    CustomerOrder order = orderRepository.findById(id).orElseThrow(
-        () -> new ResponseStatusException(
-        HttpStatus.NOT_FOUND,
-        "The Order number: " + id + " cannot be found."
-      ));
+    CustomerOrder order = orderService.getValidCustomerOrder(id);
     if (order.getStatus() != OrderStatus.PLACED) {
       throw new ResponseStatusException(
         HttpStatus.CONFLICT,
@@ -179,11 +164,7 @@ public class WaiterDashboardService {
    */
   @Transactional
   public void assignOrder(Long orderId, HttpSession session) {
-    CustomerOrder order = orderRepository.findById(orderId).orElseThrow(
-        () -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND,
-            "The Order number: " + orderId + " cannot be found."
-        ));
+    CustomerOrder order = orderService.getValidCustomerOrder(orderId);
     order.setWaiter(userService.getCurrentUser(session));
     orderRepository.save(order);
   }

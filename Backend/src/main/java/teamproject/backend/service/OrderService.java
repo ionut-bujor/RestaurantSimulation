@@ -1,12 +1,9 @@
 package teamproject.backend.service;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -69,9 +66,7 @@ public class OrderService {
    */
   @Transactional
   public CustomerOrderDTO getOrderById(Long id) {
-    CustomerOrder order = orderRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-            "The Order number: " + id + " cannot be found"));
+    CustomerOrder order = getValidCustomerOrder(id);
     return orderMapper.orderToDto(order);
   }
 
@@ -204,7 +199,7 @@ public class OrderService {
    * @param orderid The id of the customer's order.
    * @return This returns whether the Order is valid.
    */
-  private CustomerOrder getValidCustomerOrder(Long orderid) {
+  public CustomerOrder getValidCustomerOrder(Long orderid) {
     return orderRepository.findById(orderid)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
             "The Order number: " + orderid + " cannot be found"));
