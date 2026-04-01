@@ -10,7 +10,7 @@ Typescript allows us to have static typing enabling use to catch erros at runtim
 
 Backend:
 - Java 17
-- Spring Boot (Spring Web, Spring Data JPA/REST, Spring Security, Spring Validation)
+- Spring Boot (Spring Web, Spring Data JPA/REST, Spring Security, Spring Validation)'
 - Stripe Java SDK
 
 For the Backend Java Spring Boot due to its secure and robustness. We used mulitple Spring components across the project such as Spring Security.
