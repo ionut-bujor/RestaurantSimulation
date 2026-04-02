@@ -14,9 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import teamproject.backend.model.CustomerOrder;
-import teamproject.backend.model.MenuItem;
 import teamproject.backend.model.OrderItem;
-import teamproject.backend.model.OrderStatus;
 import teamproject.backend.repository.CustomerOrderRepository;
 
 /**
