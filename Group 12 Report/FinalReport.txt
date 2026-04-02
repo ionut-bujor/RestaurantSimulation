@@ -1,0 +1,42 @@
+Technology Choices
+
+For this Project we used the following technologies:
+
+Frontend: 
+React 19
+TypeScript
+React Router
+Vite
+
+We have chosen this Frontend stack for its ease of development and also reliability. React being a highly utilised language in modern web development meant that while most members of our group were unfamiliar with it, finding out how to implement specific things was very much possible with minimal research. Vite was used as our built tool and development server over others also because of its modernity and the fact that it supports a wide ecosystem of other tools/frameworks. It also provided us with a fast booting server as it doesn’t process the entire dependency list on each start, only newly added ones.
+
+The use of TypeScript meant we could have static typing which enabled us to catch errors at runtime while React provided us with the ability to create reusable components for complex pages. React Router was used to handle the navigation for our frontend website and it allowed us to create different views for each page depending on the user's role and permissions. 
+
+Backend:
+Java 17
+Spring Boot (Spring Web, Spring Data JPA/REST, Spring Security, Spring Validation)
+Stripe Java SDK
+
+For the backend, we decided on using Java with the Spring-boot framework because of its inbuilt-features, extensive library and that much of our team was already familiar with Java’s syntax from previous projects. Java 17 was chosen because it is a LTS (long term support) version of the language which provided us with more stability while also giving us access to modern features.
+
+While Spring is the underlying framework, Spring-boot was used because of its auto-configuration which allowed us to start working on the project itself sooner (and follow agile principles). The Spring framework also provided us with many built in features (listed above) such as Spring Web which allowed us to configure endpoints between the frontend/backend servers and Spring Security which allowed us to keep persistent sessions for authentication and maintaining user state.
+
+Database:
+PostgreSQL 16
+PostgreSQL JDBC driver
+SQL initialization scripts
+
+For the database, we opted to use the PostgreSQL relational database management system because of its reliability and compatibility with Spring-boot and JDBC. We contained the database in a docker container which allowed us to quickly run it or wipe the database and rebuild it from the initialisation scripts. These scripts were “schema.sql” which created the tables for each entity, and “data.sql” which contained static data to be inputted into each table. For example, the current menu items displayed are sample items and are generated from inserts in the data file.
+
+DevOps:
+Maven  Why not gradle?
+Docker 
+Gitlab CI/CD
+We used Maven as our build and dependency handler. It was used over Gradle due to its simplicity and wide spread use with Java. Another reason was due to our familiarity with Maven over Gradle due to previous assignments.
+
+Docker was used to containerise the application. We created a container for key components of the application such as the Postgres Database, Spring backend and React frontend. This allowed us to ensure that there was consistent development and testing environments between all 9 members of the team. 
+
+Gitlab CI/CD pipelines allowed us to automate processes such as building, testing, and deploying the application, improving development efficiency and reducing the likelihood of someone crashing the application unintentionally. We also chose to use the CI/CD pipeline on Gitlab specifically because the version control system we used (git) was already integrated into it, making it a natural choice to keep our workflow in one place. 
+
+Javadoc was consistently written for each new method or class implemented (and was tested against in our CI/CD pipeline). We made this a requirement of all backend code written as it meant that different team members working on the same files/features were able to understand the logical flow of code with less effort. 
+
