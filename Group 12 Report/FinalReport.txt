@@ -93,3 +93,28 @@ User Stories:
 
 Over the course of the project, we managed to complete most of the user stories that were provided, with the table below showing a breakdown of each story, its status (completed, partially complete and not completed) and finally a description of how it was implemented.
 
+Use of AI:
+
+AI tools were used to support development, understanding, and implementation of features.
+
+Research and Planning:
+Understanding existing parts of the codebase, such as services, controllers, and data models written by different team members in order to expand on features.
+Interpreting lecture slides and coursework requirements, and relating them to practical implementation within the project.
+Researching implementation approaches for certain features, notably used for secure payment confirmation using Stripe webhooks.
+Exploring best practices for backend design, including update handling, validation, and request processing.
+Clarifying framework-specific behaviour (Spring Boot, React, security configuration, etc.).
+Learning how to use HTTP sessions to prevent unauthorised users from accessing restricted content
+Improving consistency in structure and organisation of components across the project..
+Code Generation:
+Generating small code examples or scaffolding that were then reviewed, adapted, and integrated manually, example
+ Creating the controller code in order to update orders when they're placed
+Suggesting starter code for frontend features
+helping with first drafts of React components and TypeScript structure.
+ Generating wording suggestions for user-friendly error messages.
+Helping generate initial service/API call logic and validation checks.
+Suggesting patterns for custom hooks such as loading, error, and data handling.
+Testing:
+ Suggesting test case ideas and basic test code for frontend logic.
+Debugging:
+ Debugging support, including identifying potential causes of errors and suggesting fixes.
+
