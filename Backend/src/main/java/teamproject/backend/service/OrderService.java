@@ -1,12 +1,9 @@
 package teamproject.backend.service;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,7 +16,6 @@ import teamproject.backend.model.OrderStatus;
 import teamproject.backend.model.User;
 import teamproject.backend.repository.CustomerOrderRepository;
 import teamproject.backend.repository.MenuItemRepository;
-import teamproject.backend.repository.UserRepository;
 
 /**
  * This class handles the service layer for orders.
@@ -30,8 +26,8 @@ public class OrderService {
 
   private final CustomerOrderRepository orderRepository;
   private final MenuItemRepository menuItemRepository;
-  private final UserRepository userRepository;
   private final OrderMapper orderMapper;
+  private final ServiceUser userService;
 
   /**
    * Constructor for Order service.
@@ -41,11 +37,12 @@ public class OrderService {
    * @param orderMapper uses the orderMapper class.
    */
   public OrderService(CustomerOrderRepository orderRepository, OrderMapper orderMapper,
-      MenuItemRepository menuItemRepository, UserRepository userRepository) {
+      MenuItemRepository menuItemRepository,
+      ServiceUser userService) {
     this.orderMapper = orderMapper;
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
-    this.userRepository = userRepository;
+    this.userService = userService;
   }
 
 
@@ -69,9 +66,7 @@ public class OrderService {
    */
   @Transactional
   public CustomerOrderDTO getOrderById(Long id) {
-    CustomerOrder order = orderRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-            "The Order number: " + id + " cannot be found"));
+    CustomerOrder order = getValidCustomerOrder(id);
     return orderMapper.orderToDto(order);
   }
 
@@ -84,20 +79,7 @@ public class OrderService {
    */
   @Transactional
   public CustomerOrderDTO createOrder(CreateOrderRequest body, HttpSession session) {
-    if (session == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not logged in");
-    }
-
-    Long id = (Long) session.getAttribute("USER_ID");
-
-    if (id == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User ID not found");
-    }
-
-    User user = userRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
-
-
+    User user = userService.getCurrentUser(session);
     CustomerOrder order = new CustomerOrder(body.getTableNumber());
     order.setUser(user);
     order.setStatus(OrderStatus.PLACED);
@@ -125,19 +107,11 @@ public class OrderService {
   public CustomerOrderDTO addItemToOrder(Long orderId, Long menuItemid, int quantity,
       HttpSession session) {
 
-    if (session == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not logged in");
-    }
-
-    Long userId = (Long) session.getAttribute("USER_ID");
-
-    if (userId == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User ID not found");
-    }
+    User user = userService.getCurrentUser(session);
 
     CustomerOrder order = getValidCustomerOrder(orderId);
 
-    if (!order.getUser().getId().equals(userId)) {
+    if (!order.getUser().getId().equals(user.getId())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN,
           "You can only modify your own orders");
     }
@@ -165,19 +139,11 @@ public class OrderService {
   @Transactional
   public CustomerOrderDTO removeItemFromOrder(Long orderId, Long menuItemid, HttpSession session) {
 
-    if (session == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not logged in");
-    }
-
-    Long userId = (Long) session.getAttribute("USER_ID");
-
-    if (userId == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User ID not found");
-    }
+    User user = userService.getCurrentUser(session);
 
     CustomerOrder order = getValidCustomerOrder(orderId);
 
-    if (!order.getUser().getId().equals(userId)) {
+    if (!order.getUser().getId().equals(user.getId())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN,
           "You can only modify your own orders");
     }
@@ -233,19 +199,11 @@ public class OrderService {
    */
   @Transactional
   public CustomerOrderDTO cancelOrder(Long orderId, HttpSession session) {
-    if (session == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not logged in");
-    }
-
-    Long userId = (Long) session.getAttribute("USER_ID");
-
-    if (userId == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User ID not found");
-    }
+    User user = userService.getCurrentUser(session);
 
     CustomerOrder order = getValidCustomerOrder(orderId);
 
-    if (!order.getUser().getId().equals(userId)) {
+    if (!order.getUser().getId().equals(user.getId())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN,
           "You can only cancel your own orders");
     }
