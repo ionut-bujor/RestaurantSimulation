@@ -40,3 +40,43 @@ Gitlab CI/CD pipelines allowed us to automate processes such as building, testin
 
 Javadoc was consistently written for each new method or class implemented (and was tested against in our CI/CD pipeline). We made this a requirement of all backend code written as it meant that different team members working on the same files/features were able to understand the logical flow of code with less effort. 
 
+Architecture:
+
+UML Package Diagram showing key links between the frontend and backend
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+The project’s frontend is built on React with TypeScript and tailwind css. App.tsx utilises React Router, which handles paging for the entire site. This allows different pages within the pages directory to be navigable via the URL. It also automates which dashboard to navigate to when going to /dashboard based on which user is logged in and their role.
+All pages of the frontend include one or more of the custom components - these components act as recyclable parts of the site which may be used across multiple pages.
+Interactions between the frontend and backend are carried out using pseudo RESTful API requests.
+The entire site accesses tailwind configurations stored in the index.html file for default styling and custom colour names.
+React functions such as useState for constants and useEffect for persistence have also been used throughout the project.
+Frontend packages are divided based on the kind of utility they are, i.e. hooks, components, contexts, pages.
+The backend utilises the Spring Boot framework. All sub-packages are organised by functionality and technical responsibility. These are the backend sub-packages that have been organised:
+●       model - Contains entity classes.
+●       repository - Contains JPA repositories that map to entity objects.It allows for ORM and therefore easier communication with the Postgres database.
+●       service - Where the business logic for each endpoint exists.
+●       controller - Contains API endpoints which are used for data transfer between the layers. (shown in the model above).
+●       dto - DTO variations of the entity classes, used to translate external input into something usable by services and vice versa. It enabled us to have secure and consistent data transfer between the frontend and backend.
+●       configuration - config files which define and manage backend settings, determining authentication for each endpoint (SecurityConfiguration) and allowing cross-origin requests from the frontend (CorsConfiguration).
+●       security - determines what the user is and isn’t allowed to do. For example, this is where the RoleInterceptor is kept which is run before each endpoint to check the permissions of the user.
+
