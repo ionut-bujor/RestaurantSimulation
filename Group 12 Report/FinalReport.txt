@@ -89,3 +89,7 @@ UML Sequence Diagram:
 
 Below is a UML Sequence Diagram showing logic flows and the design of our implementation of the user story: “ As a waiter, I want to cancel an order, so that I can remove items or orders that were mistakenly placed or need to be changed.”
 
+User Stories:
+
+Over the course of the project, we managed to complete most of the user stories that were provided, with the table below showing a breakdown of each story, its status (completed, partially complete and not completed) and finally a description of how it was implemented.
+
