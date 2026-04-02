@@ -80,3 +80,8 @@ The backend utilises the Spring Boot framework. All sub-packages are organised b
 ●       configuration - config files which define and manage backend settings, determining authentication for each endpoint (SecurityConfiguration) and allowing cross-origin requests from the frontend (CorsConfiguration).
 ●       security - determines what the user is and isn’t allowed to do. For example, this is where the RoleInterceptor is kept which is run before each endpoint to check the permissions of the user.
 
+Database Design
+
+The menu type represents the specific menu being shown, like a seasonal Christmas menu or the standard A la Carte. Item groups are used to split that menu into sub-sections like Mains, Sides, or Drinks. The menu item itself is the individual dish such as Tacos or Carbonara. Dietary and Allergens tags store specific info for each dish, these are stored as a list of Enums however due to Postgres, these tags are stored in their own tables.
+The users table is used to store data regarding anyone using the web app such as customers, kitchen staff, waiters, and managers. When a customer orders, a new customer order is created, linking that user to an order item. The order item table stores a simplified version of menu item specifically made so that if any changes happen to menu items, then financial data is kept consistent. Finally, we have waiter calls, which work like individual tickets for each table to handle any customer complaints or requests.
+
