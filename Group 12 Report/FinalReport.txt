@@ -1,0 +1,120 @@
+Technology Choices
+
+For this Project we used the following technologies:
+
+Frontend: 
+React 19
+TypeScript
+React Router
+Vite
+
+We have chosen this Frontend stack for its ease of development and also reliability. React being a highly utilised language in modern web development meant that while most members of our group were unfamiliar with it, finding out how to implement specific things was very much possible with minimal research. Vite was used as our built tool and development server over others also because of its modernity and the fact that it supports a wide ecosystem of other tools/frameworks. It also provided us with a fast booting server as it doesn’t process the entire dependency list on each start, only newly added ones.
+
+The use of TypeScript meant we could have static typing which enabled us to catch errors at runtime while React provided us with the ability to create reusable components for complex pages. React Router was used to handle the navigation for our frontend website and it allowed us to create different views for each page depending on the user's role and permissions. 
+
+Backend:
+Java 17
+Spring Boot (Spring Web, Spring Data JPA/REST, Spring Security, Spring Validation)
+Stripe Java SDK
+
+For the backend, we decided on using Java with the Spring-boot framework because of its inbuilt-features, extensive library and that much of our team was already familiar with Java’s syntax from previous projects. Java 17 was chosen because it is a LTS (long term support) version of the language which provided us with more stability while also giving us access to modern features.
+
+While Spring is the underlying framework, Spring-boot was used because of its auto-configuration which allowed us to start working on the project itself sooner (and follow agile principles). The Spring framework also provided us with many built in features (listed above) such as Spring Web which allowed us to configure endpoints between the frontend/backend servers and Spring Security which allowed us to keep persistent sessions for authentication and maintaining user state.
+
+Database:
+PostgreSQL 16
+PostgreSQL JDBC driver
+SQL initialization scripts
+
+For the database, we opted to use the PostgreSQL relational database management system because of its reliability and compatibility with Spring-boot and JDBC. We contained the database in a docker container which allowed us to quickly run it or wipe the database and rebuild it from the initialisation scripts. These scripts were “schema.sql” which created the tables for each entity, and “data.sql” which contained static data to be inputted into each table. For example, the current menu items displayed are sample items and are generated from inserts in the data file.
+
+DevOps:
+Maven  Why not gradle?
+Docker 
+Gitlab CI/CD
+We used Maven as our build and dependency handler. It was used over Gradle due to its simplicity and wide spread use with Java. Another reason was due to our familiarity with Maven over Gradle due to previous assignments.
+
+Docker was used to containerise the application. We created a container for key components of the application such as the Postgres Database, Spring backend and React frontend. This allowed us to ensure that there was consistent development and testing environments between all 9 members of the team. 
+
+Gitlab CI/CD pipelines allowed us to automate processes such as building, testing, and deploying the application, improving development efficiency and reducing the likelihood of someone crashing the application unintentionally. We also chose to use the CI/CD pipeline on Gitlab specifically because the version control system we used (git) was already integrated into it, making it a natural choice to keep our workflow in one place. 
+
+Javadoc was consistently written for each new method or class implemented (and was tested against in our CI/CD pipeline). We made this a requirement of all backend code written as it meant that different team members working on the same files/features were able to understand the logical flow of code with less effort. 
+
+Architecture:
+
+UML Package Diagram showing key links between the frontend and backend
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+The project’s frontend is built on React with TypeScript and tailwind css. App.tsx utilises React Router, which handles paging for the entire site. This allows different pages within the pages directory to be navigable via the URL. It also automates which dashboard to navigate to when going to /dashboard based on which user is logged in and their role.
+All pages of the frontend include one or more of the custom components - these components act as recyclable parts of the site which may be used across multiple pages.
+Interactions between the frontend and backend are carried out using pseudo RESTful API requests.
+The entire site accesses tailwind configurations stored in the index.html file for default styling and custom colour names.
+React functions such as useState for constants and useEffect for persistence have also been used throughout the project.
+Frontend packages are divided based on the kind of utility they are, i.e. hooks, components, contexts, pages.
+The backend utilises the Spring Boot framework. All sub-packages are organised by functionality and technical responsibility. These are the backend sub-packages that have been organised:
+●       model - Contains entity classes.
+●       repository - Contains JPA repositories that map to entity objects.It allows for ORM and therefore easier communication with the Postgres database.
+●       service - Where the business logic for each endpoint exists.
+●       controller - Contains API endpoints which are used for data transfer between the layers. (shown in the model above).
+●       dto - DTO variations of the entity classes, used to translate external input into something usable by services and vice versa. It enabled us to have secure and consistent data transfer between the frontend and backend.
+●       configuration - config files which define and manage backend settings, determining authentication for each endpoint (SecurityConfiguration) and allowing cross-origin requests from the frontend (CorsConfiguration).
+●       security - determines what the user is and isn’t allowed to do. For example, this is where the RoleInterceptor is kept which is run before each endpoint to check the permissions of the user.
+
+Database Design
+
+The menu type represents the specific menu being shown, like a seasonal Christmas menu or the standard A la Carte. Item groups are used to split that menu into sub-sections like Mains, Sides, or Drinks. The menu item itself is the individual dish such as Tacos or Carbonara. Dietary and Allergens tags store specific info for each dish, these are stored as a list of Enums however due to Postgres, these tags are stored in their own tables.
+The users table is used to store data regarding anyone using the web app such as customers, kitchen staff, waiters, and managers. When a customer orders, a new customer order is created, linking that user to an order item. The order item table stores a simplified version of menu item specifically made so that if any changes happen to menu items, then financial data is kept consistent. Finally, we have waiter calls, which work like individual tickets for each table to handle any customer complaints or requests.
+
+UML Sequence Diagram:
+
+Below is a UML Sequence Diagram showing logic flows and the design of our implementation of the user story: “ As a waiter, I want to cancel an order, so that I can remove items or orders that were mistakenly placed or need to be changed.”
+
+User Stories:
+
+Over the course of the project, we managed to complete most of the user stories that were provided, with the table below showing a breakdown of each story, its status (completed, partially complete and not completed) and finally a description of how it was implemented.
+
+Use of AI:
+
+AI tools were used to support development, understanding, and implementation of features.
+
+Research and Planning:
+Understanding existing parts of the codebase, such as services, controllers, and data models written by different team members in order to expand on features.
+Interpreting lecture slides and coursework requirements, and relating them to practical implementation within the project.
+Researching implementation approaches for certain features, notably used for secure payment confirmation using Stripe webhooks.
+Exploring best practices for backend design, including update handling, validation, and request processing.
+Clarifying framework-specific behaviour (Spring Boot, React, security configuration, etc.).
+Learning how to use HTTP sessions to prevent unauthorised users from accessing restricted content
+Improving consistency in structure and organisation of components across the project..
+Code Generation:
+Generating small code examples or scaffolding that were then reviewed, adapted, and integrated manually, example
+ Creating the controller code in order to update orders when they're placed
+Suggesting starter code for frontend features
+helping with first drafts of React components and TypeScript structure.
+ Generating wording suggestions for user-friendly error messages.
+Helping generate initial service/API call logic and validation checks.
+Suggesting patterns for custom hooks such as loading, error, and data handling.
+Testing:
+ Suggesting test case ideas and basic test code for frontend logic.
+Debugging:
+ Debugging support, including identifying potential causes of errors and suggesting fixes.
+
