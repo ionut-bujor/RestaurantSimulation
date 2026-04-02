@@ -5,11 +5,16 @@ Frontend:
 - TypeScript
 - React Router
 - Vite
+We havee chosen this Frontend stack for its ease of developement and also reliability.
+Typescript allows us to have static typing enabling use to catch erros at runtime and React gives us resuable components for complex pages.
 
 Backend:
 - Java 17
-- Spring Boot (Spring Web, Spring Data JPA/REST, Spring Security, Spring Validation)
+- Spring Boot (Spring Web, Spring Data JPA/REST, Spring Security, Spring Validation)'
 - Stripe Java SDK
+
+For the Backend Java Spring Boot due to its secure and robustness. We used mulitple Spring components across the project such as Spring Security.
+Finally, Stripe Java SDK is used for handling payments.
 
 Database:
 - PostgreSQL 16
