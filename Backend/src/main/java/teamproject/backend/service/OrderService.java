@@ -170,7 +170,7 @@ public class OrderService {
    * @param orderid The id of the customer's order.
    * @return This returns whether the Order is valid.
    */
-  private CustomerOrder getValidCustomerOrder(Long orderid) {
+  public CustomerOrder getValidCustomerOrder(Long orderid) {
     return orderRepository.findById(orderid)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
             "The Order number: " + orderid + " cannot be found"));
