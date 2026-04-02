@@ -85,3 +85,7 @@ Database Design
 The menu type represents the specific menu being shown, like a seasonal Christmas menu or the standard A la Carte. Item groups are used to split that menu into sub-sections like Mains, Sides, or Drinks. The menu item itself is the individual dish such as Tacos or Carbonara. Dietary and Allergens tags store specific info for each dish, these are stored as a list of Enums however due to Postgres, these tags are stored in their own tables.
 The users table is used to store data regarding anyone using the web app such as customers, kitchen staff, waiters, and managers. When a customer orders, a new customer order is created, linking that user to an order item. The order item table stores a simplified version of menu item specifically made so that if any changes happen to menu items, then financial data is kept consistent. Finally, we have waiter calls, which work like individual tickets for each table to handle any customer complaints or requests.
 
+UML Sequence Diagram:
+
+Below is a UML Sequence Diagram showing logic flows and the design of our implementation of the user story: “ As a waiter, I want to cancel an order, so that I can remove items or orders that were mistakenly placed or need to be changed.”
+
